@@ -1,0 +1,373 @@
+{
+  "format": "nauka-technologii/v1",
+  "slug": "dotnet",
+  "tech": ".NET / C# / ASP.NET Core / EF Core",
+  "tryb": "powtórka",
+  "updated": "2026-12-03",
+  "chapters": [
+    {
+      "id": "1",
+      "title": "Platforma i środowisko",
+      "topics": [
+        {
+          "id": "1.1",
+          "title": "Ekosystem .NET dziś"
+        },
+        {
+          "id": "1.2",
+          "title": "Jak działa runtime"
+        },
+        {
+          "id": "1.3",
+          "title": "SDK, CLI i projekt"
+        },
+        {
+          "id": "1.4",
+          "title": "Pakiety i budowanie"
+        },
+        {
+          "id": "1.5",
+          "title": "Host, konfiguracja, Options"
+        },
+        {
+          "id": "1.6",
+          "title": "Logowanie i obserwowalność"
+        },
+        {
+          "id": "1.7",
+          "title": "Nowoczesny szkielet kodu"
+        }
+      ]
+    },
+    {
+      "id": "2",
+      "title": "C#: podstawy, na których najłatwiej się potknąć",
+      "topics": [
+        {
+          "id": "2.1",
+          "title": "Typy wartościowe i referencyjne"
+        },
+        {
+          "id": "2.2",
+          "title": "Stringi"
+        },
+        {
+          "id": "2.3",
+          "title": "Klasy, rekordy, struktury"
+        },
+        {
+          "id": "2.4",
+          "title": "Równość obiektów"
+        },
+        {
+          "id": "2.5",
+          "title": "Dziedziczenie i interfejsy"
+        },
+        {
+          "id": "2.6",
+          "title": "Modyfikatory i stałe"
+        },
+        {
+          "id": "2.7",
+          "title": "Nullable reference types"
+        },
+        {
+          "id": "2.8",
+          "title": "Wyjątki i sprzątanie zasobów"
+        },
+        {
+          "id": "2.9",
+          "title": "Generyki"
+        },
+        {
+          "id": "2.10",
+          "title": "Delegaty, zdarzenia, lambdy"
+        },
+        {
+          "id": "2.11",
+          "title": "Kolekcje"
+        },
+        {
+          "id": "2.12",
+          "title": "Parametry"
+        }
+      ]
+    },
+    {
+      "id": "3",
+      "title": "C#: zaawansowany i nowoczesny",
+      "topics": [
+        {
+          "id": "3.1",
+          "title": "LINQ"
+        },
+        {
+          "id": "3.2",
+          "title": "Pattern matching"
+        },
+        {
+          "id": "3.3",
+          "title": "async/await pod spodem"
+        },
+        {
+          "id": "3.4",
+          "title": "Praca asynchroniczna w praktyce"
+        },
+        {
+          "id": "3.5",
+          "title": "Współbieżność i wątki"
+        },
+        {
+          "id": "3.6",
+          "title": "Wydajna pamięć"
+        },
+        {
+          "id": "3.7",
+          "title": "Garbage Collector"
+        },
+        {
+          "id": "3.8",
+          "title": "Metaprogramowanie"
+        },
+        {
+          "id": "3.9",
+          "title": "Nowości języka C# 12–15"
+        },
+        {
+          "id": "3.10",
+          "title": "Serializacja JSON"
+        }
+      ]
+    },
+    {
+      "id": "4",
+      "title": "ASP.NET Core",
+      "topics": [
+        {
+          "id": "4.1",
+          "title": "Start aplikacji"
+        },
+        {
+          "id": "4.2",
+          "title": "Pipeline middleware"
+        },
+        {
+          "id": "4.3",
+          "title": "Dependency Injection"
+        },
+        {
+          "id": "4.4",
+          "title": "Routing: Controllers vs Minimal APIs"
+        },
+        {
+          "id": "4.5",
+          "title": "Model binding i walidacja"
+        },
+        {
+          "id": "4.6",
+          "title": "Filtry"
+        },
+        {
+          "id": "4.7",
+          "title": "Obsługa błędów"
+        },
+        {
+          "id": "4.8",
+          "title": "Uwierzytelnianie i autoryzacja"
+        },
+        {
+          "id": "4.9",
+          "title": "OpenAPI i wersjonowanie"
+        },
+        {
+          "id": "4.10",
+          "title": "Cache"
+        },
+        {
+          "id": "4.11",
+          "title": "Bezpieczeństwo HTTP"
+        },
+        {
+          "id": "4.12",
+          "title": "HttpClient"
+        },
+        {
+          "id": "4.13",
+          "title": "Zadania w tle"
+        },
+        {
+          "id": "4.14",
+          "title": "Komunikacja w czasie rzeczywistym"
+        },
+        {
+          "id": "4.15",
+          "title": "Health checks, Aspire, chmura"
+        },
+        {
+          "id": "4.16",
+          "title": "Blazor w pigułce"
+        }
+      ]
+    },
+    {
+      "id": "5",
+      "title": "Entity Framework Core",
+      "topics": [
+        {
+          "id": "5.1",
+          "title": "DbContext"
+        },
+        {
+          "id": "5.2",
+          "title": "Modelowanie"
+        },
+        {
+          "id": "5.3",
+          "title": "Migracje"
+        },
+        {
+          "id": "5.4",
+          "title": "Change Tracker"
+        },
+        {
+          "id": "5.5",
+          "title": "Ładowanie powiązanych danych"
+        },
+        {
+          "id": "5.6",
+          "title": "Zapytania LINQ → SQL"
+        },
+        {
+          "id": "5.7",
+          "title": "Operacje masowe i transakcje"
+        },
+        {
+          "id": "5.8",
+          "title": "Współbieżność"
+        },
+        {
+          "id": "5.9",
+          "title": "Surowy SQL i Dapper"
+        },
+        {
+          "id": "5.10",
+          "title": "Wydajność EF"
+        },
+        {
+          "id": "5.11",
+          "title": "Złożone typy danych"
+        },
+        {
+          "id": "5.12",
+          "title": "Filtry, dziedziczenie, multi-tenant"
+        },
+        {
+          "id": "5.13",
+          "title": "Testowanie z EF"
+        }
+      ]
+    },
+    {
+      "id": "6",
+      "title": "Testy, architektura, praktyka",
+      "topics": [
+        {
+          "id": "6.1",
+          "title": "Testy jednostkowe"
+        },
+        {
+          "id": "6.2",
+          "title": "Testy integracyjne"
+        },
+        {
+          "id": "6.3",
+          "title": "SOLID w C#"
+        },
+        {
+          "id": "6.4",
+          "title": "Architektura aplikacji"
+        },
+        {
+          "id": "6.5",
+          "title": "Wzorce projektowe w .NET"
+        },
+        {
+          "id": "6.6",
+          "title": "DDD taktyczne"
+        },
+        {
+          "id": "6.7",
+          "title": "Messaging i integracja"
+        },
+        {
+          "id": "6.8",
+          "title": "Kontenery i CI/CD"
+        },
+        {
+          "id": "6.9",
+          "title": "Diagnostyka i wydajność"
+        },
+        {
+          "id": "6.10",
+          "title": "AI w .NET"
+        }
+      ]
+    },
+    {
+      "id": "7",
+      "title": "Co się zmieniło: przegląd wersji",
+      "topics": [
+        {
+          "id": "7.1",
+          "title": ".NET 5, 6, 7 w skrócie"
+        },
+        {
+          "id": "7.2",
+          "title": ".NET 8 (LTS)"
+        },
+        {
+          "id": "7.3",
+          "title": ".NET 9"
+        },
+        {
+          "id": "7.4",
+          "title": ".NET 10 (LTS)"
+        },
+        {
+          "id": "7.5",
+          "title": ".NET 11"
+        }
+      ]
+    },
+    {
+      "id": "8",
+      "title": "Rozmowa rekrutacyjna",
+      "topics": [
+        {
+          "id": "8.1",
+          "title": "Najczęstsze pytania z C#"
+        },
+        {
+          "id": "8.2",
+          "title": "Najczęstsze pytania z ASP.NET Core"
+        },
+        {
+          "id": "8.3",
+          "title": "Najczęstsze pytania z EF Core"
+        },
+        {
+          "id": "8.4",
+          "title": "Live coding"
+        },
+        {
+          "id": "8.5",
+          "title": "System design"
+        },
+        {
+          "id": "8.6",
+          "title": "Opowiedz o sobie i projekcie"
+        }
+      ]
+    }
+  ]
+}
