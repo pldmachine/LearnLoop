@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { findProjectTopic } from '@/lib/scan';
+import { findProjectTopic, slugify } from '@/lib/scan';
 import { contentIndex, getTopicContent, markdownToHtml, topicIdOf } from '@/lib/content';
 import { getIterations, totals, getActiveTopic } from '@/lib/db';
 import { getJob, runningJob } from '@/lib/generator';
@@ -46,6 +46,8 @@ export default async function StudyPage({ params, searchParams }) {
   const shown = viewing && !versions.find((v) => v.id === viewId)?.current ? viewing : null;
   const html = shown ? markdownToHtml(shown.markdown) : content ? markdownToHtml(content.markdown) : null;
   const lastLen = versions.find((v) => v.current)?.length;
+  const exportMd = shown ? shown.markdown : content?.markdown || null;
+  const exportName = `${project.id}-${topicId.replace(/[\/]/g, '-')}-${slugify(topic.title).slice(0, 60)}${shown ? `-${shown.version.id}` : ''}.md`;
   const t = totals(getIterations(topic.key));
   const flat = nav.flatMap((c) => c.topics);
   const pos = flat.findIndex((x) => x.key === topic.key);
@@ -73,6 +75,7 @@ export default async function StudyPage({ params, searchParams }) {
         lengths={LENGTHS} defaultLength={lastLen || defaultLength(project)}
         versions={versions.map(({ id, createdAt, lengthLabel, note, current }) => ({ id, createdAt, lengthLabel, note, current }))}
         viewingId={shown ? shown.version.id : null}
+        exportMd={exportMd} exportName={exportName}
         initialJob={getJob(topic.key)} initialRunning={runningJob()} />
 
       {shown && <VersionBanner projectId={project.id} topicId={topicId}

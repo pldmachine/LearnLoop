@@ -12,13 +12,14 @@ const fmt = (iso) => new Date(iso).toLocaleString('pl-PL', { day: '2-digit', mon
 // Pasek nad treścią: wybór wersji z historii, długość tematu, uwagi i przycisk Generuj + postęp generowania.
 export default function GeneratePanel({
   projectId, topicId, topicKey, hasContent, contentSource, lengths, defaultLength,
-  versions, viewingId, initialJob, initialRunning,
+  versions, viewingId, initialJob, initialRunning, exportMd, exportName,
 }) {
   const router = useRouter();
   const [job, setJob] = useState(initialJob);
   const [other, setOther] = useState(initialRunning && initialRunning.key !== topicKey ? initialRunning : null);
   const [length, setLength] = useState(defaultLength);
   const [error, setError] = useState(null);
+  const [saved, setSaved] = useState(null);
   const [, tick] = useState(0);
   const running = job?.status === 'running';
   const current = versions.find((v) => v.current);
@@ -56,6 +57,32 @@ export default function GeneratePanel({
       await api('DELETE', '/api/versions', { projectId, topicId, versionId: v.id });
       router.replace(location.pathname, { scroll: false }); router.refresh();
     } catch (e) { setError(e.message); }
+  }
+  // Eksport oglądanej wersji tematu do .md: systemowe okno „Zapisz jako” (Chrome/Edge), w innych przeglądarkach zwykłe pobranie.
+  async function exportTopic() {
+    setError(null);
+    const blob = new Blob([exportMd], { type: 'text/markdown;charset=utf-8' });
+    if (window.showSaveFilePicker) {
+      try {
+        const handle = await window.showSaveFilePicker({
+          suggestedName: exportName,
+          types: [{ description: 'Markdown', accept: { 'text/markdown': ['.md'] } }],
+        });
+        const w = await handle.createWritable();
+        await w.write(blob);
+        await w.close();
+        setSaved(`✓ Zapisano ${handle.name}`);
+        setTimeout(() => setSaved(null), 4000);
+      } catch (e) {
+        if (e.name !== 'AbortError') setError(`Nie udało się zapisać pliku: ${e.message}`);
+      }
+      return;
+    }
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = exportName;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
   function pickVersion(id) {
     const v = versions.find((x) => x.id === id);
@@ -97,6 +124,9 @@ export default function GeneratePanel({
         </div>
 
         <span className="tb-spacer" />
+        {exportMd && !running && (
+          <button className="btn ghost" onClick={exportTopic} title="Zapisz oglądaną wersję tematu jako plik Markdown (zapyta, gdzie zapisać)">⬇ Eksport MD</button>
+        )}
         {running
           ? <button className="btn danger-btn" onClick={cancel}>■ Przerwij</button>
           : <button className="btn" onClick={start} title="Wygeneruj nową wersję tematu w wybranej długości">✨ Generuj</button>}
@@ -104,6 +134,7 @@ export default function GeneratePanel({
 
       {other && !running && <p className="muted small tb-msg">Trwa generowanie innego tematu: „{other.title}”.</p>}
       {error && <p className="warn small tb-msg">{error}</p>}
+      {saved && <p className="muted small tb-msg">{saved}</p>}
       {job && (running || job.status === 'error' || job.status === 'cancelled') && (
         <div className={`gen-status gen-${job.status}`}>
           <div className="gen-status-head">
