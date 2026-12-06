@@ -18,7 +18,7 @@ import { getTopicContent, topicIdOf } from './content.js';
 import { readIntent, INTENT_FIELDS } from './intent.js';
 import { generatorSettings } from './generator.js';
 import { getVideo, setVideo } from './db.js';
-import { buildLocalVideo, cancelLocal, isBuilding, LOCAL_VOICES } from './localVideo.js';
+import { buildLocalVideo, cancelLocal, isBuilding, LOCAL_VOICES, stripMarkers } from './localVideo.js';
 
 const API = (process.env.XPILOT_API_BASE_URL || 'https://api.x-pilot.ai').replace(/\/$/, '');
 const SCRIPT_TIMEOUT_MS = 15 * 60 * 1000;
@@ -142,7 +142,7 @@ async function brandKitId() {
 export function narrationIssues(script) {
   const out = [];
   for (const m of String(script || '').matchAll(/\*\*Narracja:\*\*\s*(.+)/g)) {
-    const bad = m[1].match(/`[^`]*`|\w+\.\w+\(?|\w*__\w+|[{}\[\];=<>]|\w+\(\)/g);
+    const bad = stripMarkers(m[1]).match(/`[^`]*`|\w+\.\w+\(?|\w*__\w+|[{}\[\];=<>]|\w+\(\)/g);
     if (bad) out.push(...bad);
   }
   return [...new Set(out)].slice(0, 12);
@@ -177,7 +177,14 @@ ${content ? content.markdown : '(Temat nie ma treści – oprzyj się na własne
 - NARRACJA NIGDY NIE CZYTA KODU. Lektor to syntezator mowy: przeczyta dosłownie każdy znak. Dlatego w „Narracja” nie może być: kodu, backticków, nawiasów, kropek w nazwach, podkreślników, operatorów, cudzysłowów z kodem, nazw zmiennych i metod (np. getPrototypeOf, __proto__, this.name, typeof). Kod jest tylko na slajdzie („Na ekranie”), a lektor mówi, CO ten kod robi i DLACZEGO, ludzkim językiem: „pierwsza linia tworzy obiekt”, „podświetlona linia odczytuje właściwość”, „ukryte łącze do prototypu” zamiast __proto__, „właściwość prototype konstruktora” albo „przepis na prototyp” zamiast Fn.prototype, „słowo kluczowe new”.
 - Wolno użyć najwyżej kilku pojedynczych, wymawialnych słów kluczowych jako zwykłych słów (np. class, new, prototype, extends, super) – zapisanych bez backticków i bez symboli. Liczby i jednostki zapisuj słownie, jeśli inaczej brzmiałyby dziwnie.
 - Narracja ma brzmieć jak nauczyciel przy tablicy, a nie jak dyktowanie kodu. Sprawdź każde zdanie: czy da się je wygodnie powiedzieć na głos?
-- Na ekranie: najwyżej 3 krótkie punkty albo jeden mały fragment (kod do ~8 linii, tabela, przykład zdania). Bez ścian tekstu.
+- Na ekranie: najwyżej 3–4 krótkie punkty albo kod (do ~10 linii), tabela, diagram, przykład zdania. Bez ścian tekstu. Na jednym slajdzie może być kod i diagram obok siebie.
+- Wersje kodu: gdy pokazujesz „przed i po” (np. błąd i poprawka), daj w „Na ekranie” dwa bloki kodu jeden po drugim – pokażą się po kolei.
+- Diagram: gdy pomaga zobaczyć relację, przepływ albo łańcuch (np. łańcuch prototypów, kolejność kroków), daj w „Na ekranie” blok \`\`\`mermaid z prostym schematem flowchart LR albo flowchart TD: najwyżej 6–7 węzłów, identyfikatory węzłów to krótkie litery lub słowa bez podkreślników (A, B, Kot), etykiety krótkie, po polsku, w cudzysłowie, np. A["królik"] -->|prototyp| B["zwierzę"]. Węzły pojawiają się w kolejności, w jakiej je zdefiniujesz. Diagram obok kodu rysuj pionowo (flowchart TD), poziomo (LR) tylko gdy diagram jest na slajdzie sam.
+- ZNACZNIKI SYNCHRONIZACJI w narracji (lektor ich nie czyta, sterują slajdem; wstaw je na początku zdania, którego dotyczą):
+  - [[3-5]] – od tego zdania podświetl linie 3–5 bieżącego bloku kodu (numeracja od 1), [[4]] – jedna linia, [[0]] – bez podświetlenia. Gdy omawiasz kod, prowadź widza po liniach: każde zdanie o kodzie poprzedź podświetleniem linii, o których mówi.
+  - [[+]] – pokaż kolejny węzeł diagramu albo kolejny punkt listy (jeden [[+]] na każdy element, zanim o nim powiesz).
+  - [[>]] – przejdź do następnej wersji kodu (kolejny blok kodu w „Na ekranie”).
+  Znaczniki to jedyne miejsce, gdzie w narracji wolno użyć nawiasów kwadratowych i numerów linii.
 - Wizualizacja: konkretnie, co ma się pojawić lub poruszyć (diagram, porównanie przed/po, podświetlenie linii, animacja przepływu).
 - Dopasuj przykłady do dziedziny z intencji; gdy to nie programowanie, nie używaj kodu ani analogii do programowania.
 
@@ -186,7 +193,7 @@ ${content ? content.markdown : '(Temat nie ma treści – oprzyj się na własne
 
 ## Scena 1: <krótki tytuł>
 **Cel:** <czego widz się dowie>
-**Narracja:** <tekst lektora>
+**Narracja:** <tekst lektora ze znacznikami, np. „[[1-2]] Najpierw tworzymy zwierzę. [[3]] Teraz królik dostaje je jako prototyp.”>
 **Na ekranie:** <punkty / kod / tabela>
 **Wizualizacja:** <co pokazać>
 
@@ -254,7 +261,7 @@ function cancelScript(key) {
 function xpilotPrompt(script) {
   const lines = script.trim().split('\n');
   const title = lines[0];
-  const rest = lines.slice(1).join('\n').trim();
+  const rest = stripMarkers(lines.slice(1).join('\n')).trim();
   return `${title}
 
 Film edukacyjny w języku polskim (lektor, napisy i slajdy po polsku). Trzymaj się poniższego scenariusza: każda sekcja „##” to jedna scena, w tej kolejności.

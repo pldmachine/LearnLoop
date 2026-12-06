@@ -271,6 +271,7 @@ export default function VideoPanel({ projectId, topicId, initial, hasKey, styles
               <>
                 <span className="muted small" title={v.file}>zapisano w {v.file.split(/[\\/]/).slice(-2).join('\\')}</span>
                 <a className="btn ghost small" href={`/api/video/file?${q}&download=1`}>⬇ Pobierz MP4</a>
+                {!v.previewUrl && <a className="btn ghost small" href={`/api/video/file?${q}&srt=1`} title="Napisy są też wypalone w filmie">⬇ Napisy SRT</a>}
               </>
             )}
           </div>
