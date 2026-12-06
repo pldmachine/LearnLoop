@@ -18,14 +18,18 @@ function guessKind(text, fields) {
   return LANG_RE.test(text) ? opts[1] : opts[0];
 }
 
-export default function NewProjectForm({ fields, prefill, initialJob }) {
+export default function NewProjectForm({ fields, prefill, stylByKind = {}, initialJob }) {
   const router = useRouter();
   const [job, setJob] = useState(initialJob);
   const [tech, setTech] = useState('');
   const [slug, setSlug] = useState('');
   const [slugTouched, setSlugTouched] = useState(false);
-  const [values, setValues] = useState({ dziedzina: fields.find((f) => f.id === 'dziedzina')?.options[0], tryb: fields.find((f) => f.id === 'tryb')?.options[0], ...prefill });
+  const firstKind = fields.find((f) => f.id === 'dziedzina')?.options[0];
+  const [values, setValues] = useState({ dziedzina: firstKind, tryb: fields.find((f) => f.id === 'tryb')?.options[0], styl: stylByKind[firstKind] || '', ...prefill });
   const [kindTouched, setKindTouched] = useState(false);
+  const [stylTouched, setStylTouched] = useState(false);
+  // Zmiana rodzaju nauki podmienia podpowiedź stylu na tę z projektu tej samej dziedziny (jeśli styl nie był edytowany).
+  const setKind = (k) => setValues((x) => (x.dziedzina === k ? x : { ...x, dziedzina: k, ...(stylTouched ? {} : { styl: stylByKind[k] || '' }) }));
   const [error, setError] = useState(null);
   const [busy, setBusy] = useState(false);
   const [, tick] = useState(0);
@@ -108,7 +112,7 @@ export default function NewProjectForm({ fields, prefill, initialJob }) {
           onChange={(e) => {
             setTech(e.target.value);
             if (!slugTouched) setSlug(slugify(e.target.value));
-            if (!kindTouched) { const k = guessKind(e.target.value, fields); if (k) set('dziedzina', k); }
+            if (!kindTouched) { const k = guessKind(e.target.value, fields); if (k) setKind(k); }
           }} />
       </label>
       <label className="field">
@@ -121,13 +125,13 @@ export default function NewProjectForm({ fields, prefill, initialJob }) {
         <label key={f.id} className="field">
           <span>{f.label}</span>
           {f.type === 'select' ? (
-            <select value={values[f.id] || ''} onChange={(e) => { set(f.id, e.target.value); if (f.id === 'dziedzina') setKindTouched(true); }}>
+            <select value={values[f.id] || ''} onChange={(e) => { if (f.id === 'dziedzina') { setKindTouched(true); setKind(e.target.value); } else set(f.id, e.target.value); }}>
               {f.id !== 'tryb' && f.id !== 'dziedzina' && <option value="">— wybierz —</option>}
               {f.options.map((o) => <option key={o} value={o}>{o}</option>)}
               {values[f.id] && !f.options.includes(values[f.id]) && <option value={values[f.id]}>{values[f.id]}</option>}
             </select>
           ) : (
-            <textarea rows={2} value={values[f.id] || ''} placeholder={f.placeholder} onChange={(e) => set(f.id, e.target.value)} />
+            <textarea rows={2} value={values[f.id] || ''} placeholder={f.placeholder} onChange={(e) => { set(f.id, e.target.value); if (f.id === 'styl') setStylTouched(true); }} />
           )}
           {f.id === 'tryb' && (
             <small className="muted">

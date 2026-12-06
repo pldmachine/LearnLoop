@@ -1,0 +1,402 @@
+{
+  "format": "nauka-technologii/v1",
+  "slug": "jezyk-angielski",
+  "tech": "Język angielski",
+  "dziedzina": "Język obcy",
+  "tryb": "powtórka",
+  "updated": "2026-12-06",
+  "chapters": [
+    {
+      "id": "1",
+      "title": "Budowa zdania i pytania",
+      "topics": [
+        {
+          "id": "1.1",
+          "title": "Szyk zdania angielskiego"
+        },
+        {
+          "id": "1.2",
+          "title": "Operatory: do/does/did, be, have"
+        },
+        {
+          "id": "1.3",
+          "title": "Pytania o podmiot i o dopełnienie"
+        },
+        {
+          "id": "1.4",
+          "title": "Pytania pośrednie i uprzejme"
+        },
+        {
+          "id": "1.5",
+          "title": "Question tags i echo questions"
+        },
+        {
+          "id": "1.6",
+          "title": "There is / It is / This is"
+        }
+      ]
+    },
+    {
+      "id": "2",
+      "title": "Czasy teraźniejsze i przeszłe",
+      "topics": [
+        {
+          "id": "2.1",
+          "title": "Jak angielski myśli o czasie"
+        },
+        {
+          "id": "2.2",
+          "title": "Present Simple vs Present Continuous"
+        },
+        {
+          "id": "2.3",
+          "title": "Czasowniki statyczne"
+        },
+        {
+          "id": "2.4",
+          "title": "Past Simple vs Present Perfect"
+        },
+        {
+          "id": "2.5",
+          "title": "Present Perfect w praktyce"
+        },
+        {
+          "id": "2.6",
+          "title": "Present Perfect Continuous"
+        },
+        {
+          "id": "2.7",
+          "title": "Past Continuous i opowiadanie"
+        },
+        {
+          "id": "2.8",
+          "title": "Past Perfect (Simple i Continuous)"
+        },
+        {
+          "id": "2.9",
+          "title": "used to / would / be used to / get used to"
+        }
+      ]
+    },
+    {
+      "id": "3",
+      "title": "Przyszłość",
+      "topics": [
+        {
+          "id": "3.1",
+          "title": "will vs going to vs Present Continuous"
+        },
+        {
+          "id": "3.2",
+          "title": "Present Simple o przyszłości"
+        },
+        {
+          "id": "3.3",
+          "title": "Future Continuous i Future Perfect"
+        },
+        {
+          "id": "3.4",
+          "title": "Przyszłość w przeszłości i inne formy"
+        }
+      ]
+    },
+    {
+      "id": "4",
+      "title": "Czasowniki modalne",
+      "topics": [
+        {
+          "id": "4.1",
+          "title": "Mapa czasowników modalnych"
+        },
+        {
+          "id": "4.2",
+          "title": "Umiejętność i możliwość"
+        },
+        {
+          "id": "4.3",
+          "title": "Obowiązek i jego brak"
+        },
+        {
+          "id": "4.4",
+          "title": "Rady i oczekiwania"
+        },
+        {
+          "id": "4.5",
+          "title": "Prawdopodobieństwo i dedukcja"
+        },
+        {
+          "id": "4.6",
+          "title": "Modalne o przeszłości"
+        },
+        {
+          "id": "4.7",
+          "title": "Prośby, propozycje, pozwolenie"
+        }
+      ]
+    },
+    {
+      "id": "5",
+      "title": "Rzeczownik, przedimki i określniki",
+      "topics": [
+        {
+          "id": "5.1",
+          "title": "a/an vs the – logika"
+        },
+        {
+          "id": "5.2",
+          "title": "Brak przedimka (zero article)"
+        },
+        {
+          "id": "5.3",
+          "title": "the w nazwach i wyrażeniach"
+        },
+        {
+          "id": "5.4",
+          "title": "Policzalne i niepoliczalne"
+        },
+        {
+          "id": "5.5",
+          "title": "Ilość: some/any/no, much/many, few/little"
+        },
+        {
+          "id": "5.6",
+          "title": "all/every/each/both/either/neither/none"
+        },
+        {
+          "id": "5.7",
+          "title": "Zaimki"
+        }
+      ]
+    },
+    {
+      "id": "6",
+      "title": "Przymiotniki i przysłówki",
+      "topics": [
+        {
+          "id": "6.1",
+          "title": "Przymiotnik czy przysłówek"
+        },
+        {
+          "id": "6.2",
+          "title": "Przymiotniki -ed i -ing"
+        },
+        {
+          "id": "6.3",
+          "title": "Porównania"
+        },
+        {
+          "id": "6.4",
+          "title": "so/such, too/enough, very/really/absolutely"
+        },
+        {
+          "id": "6.5",
+          "title": "Miejsce przysłówków w zdaniu"
+        }
+      ]
+    },
+    {
+      "id": "7",
+      "title": "Konstrukcje czasownikowe i strona bierna",
+      "topics": [
+        {
+          "id": "7.1",
+          "title": "Gerund czy bezokolicznik"
+        },
+        {
+          "id": "7.2",
+          "title": "Czasownik + osoba + bezokolicznik"
+        },
+        {
+          "id": "7.3",
+          "title": "Strona bierna"
+        },
+        {
+          "id": "7.4",
+          "title": "have/get something done"
+        },
+        {
+          "id": "7.5",
+          "title": "Polskie „się” i konstrukcje bezosobowe"
+        }
+      ]
+    },
+    {
+      "id": "8",
+      "title": "Zdania złożone",
+      "topics": [
+        {
+          "id": "8.1",
+          "title": "Zdania względne"
+        },
+        {
+          "id": "8.2",
+          "title": "Okresy warunkowe 0 i 1"
+        },
+        {
+          "id": "8.3",
+          "title": "Okresy warunkowe 2 i 3"
+        },
+        {
+          "id": "8.4",
+          "title": "Warunki mieszane i bez if"
+        },
+        {
+          "id": "8.5",
+          "title": "Życzenia i żal (wish, if only, I'd rather)"
+        },
+        {
+          "id": "8.6",
+          "title": "Mowa zależna"
+        },
+        {
+          "id": "8.7",
+          "title": "Spójniki i łączniki"
+        }
+      ]
+    },
+    {
+      "id": "9",
+      "title": "Przyimki i słownictwo, które myli Polaków",
+      "topics": [
+        {
+          "id": "9.1",
+          "title": "Przyimki czasu"
+        },
+        {
+          "id": "9.2",
+          "title": "Przyimki miejsca i ruchu"
+        },
+        {
+          "id": "9.3",
+          "title": "Przyimki zależne"
+        },
+        {
+          "id": "9.4",
+          "title": "Fałszywi przyjaciele"
+        },
+        {
+          "id": "9.5",
+          "title": "Pary, które się mylą (make/do, say/tell…)"
+        },
+        {
+          "id": "9.6",
+          "title": "Kolokacje"
+        },
+        {
+          "id": "9.7",
+          "title": "Phrasal verbs – logika partykuł"
+        },
+        {
+          "id": "9.8",
+          "title": "Phrasal verbs w rozmowie i pracy"
+        }
+      ]
+    },
+    {
+      "id": "10",
+      "title": "Płynność w mowie i wymowa",
+      "topics": [
+        {
+          "id": "10.1",
+          "title": "Gotowe zwroty i wypełniacze"
+        },
+        {
+          "id": "10.2",
+          "title": "Opinia, zgoda, niezgoda"
+        },
+        {
+          "id": "10.3",
+          "title": "Łagodzenie i uprzejmość (hedging)"
+        },
+        {
+          "id": "10.4",
+          "title": "Rejestr: formalny i nieformalny"
+        },
+        {
+          "id": "10.5",
+          "title": "Parafrazowanie"
+        },
+        {
+          "id": "10.6",
+          "title": "Dźwięki trudne dla Polaków"
+        },
+        {
+          "id": "10.7",
+          "title": "Akcent i mowa łączona"
+        },
+        {
+          "id": "10.8",
+          "title": "Intonacja"
+        }
+      ]
+    },
+    {
+      "id": "11",
+      "title": "Poziom C1 – konstrukcje zaawansowane",
+      "topics": [
+        {
+          "id": "11.1",
+          "title": "Inwersja dla emfazy"
+        },
+        {
+          "id": "11.2",
+          "title": "Zdania rozszczepione (cleft)"
+        },
+        {
+          "id": "11.3",
+          "title": "Emfaza"
+        },
+        {
+          "id": "11.4",
+          "title": "Elipsa i substytucja"
+        },
+        {
+          "id": "11.5",
+          "title": "Nominalizacja i styl formalny"
+        },
+        {
+          "id": "11.6",
+          "title": "Konstrukcje imiesłowowe"
+        },
+        {
+          "id": "11.7",
+          "title": "Spójność wypowiedzi"
+        },
+        {
+          "id": "11.8",
+          "title": "Idiomy i wyrażenia potoczne"
+        }
+      ]
+    },
+    {
+      "id": "12",
+      "title": "Zastosowanie – finał",
+      "topics": [
+        {
+          "id": "12.1",
+          "title": "Lista kontrolna błędów Polaków"
+        },
+        {
+          "id": "12.2",
+          "title": "Opowiadanie historii"
+        },
+        {
+          "id": "12.3",
+          "title": "Spotkania i praca"
+        },
+        {
+          "id": "12.4",
+          "title": "Small talk i rozmowy codzienne"
+        },
+        {
+          "id": "12.5",
+          "title": "Pisanie wiadomości i e-maili"
+        },
+        {
+          "id": "12.6",
+          "title": "Próbna rozmowa C1"
+        }
+      ]
+    }
+  ]
+}

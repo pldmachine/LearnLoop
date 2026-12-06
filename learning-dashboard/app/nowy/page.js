@@ -1,17 +1,21 @@
 import Link from 'next/link';
 import { listProjectDefs } from '@/lib/scan';
-import { readIntent, INTENT_FIELDS } from '@/lib/intent';
+import { readIntent, INTENT_FIELDS, DOMAIN_OPTIONS } from '@/lib/intent';
 import { getNewProjectJob, findSkillFile } from '@/lib/newProject';
 import NewProjectForm from './NewProjectForm';
 
 export const dynamic = 'force-dynamic';
 
 export default function NewProjectPage() {
-  // Podpowiedzi z istniejących projektów: styl i długość zwykle są te same (tło zależy od dziedziny).
+  // Podpowiedzi z istniejących projektów: długość z dowolnego, styl tylko z projektu tej samej dziedziny
+  // (np. „jak w książkach do nauki programowania” nie pasuje do nauki angielskiego).
   const prefill = {};
+  const stylByKind = {};
   for (const d of listProjectDefs().defs) {
     const { values } = readIntent(d);
-    for (const id of ['styl', 'dlugosc']) if (!prefill[id] && values[id]) prefill[id] = values[id];
+    if (!prefill.dlugosc && values.dlugosc) prefill.dlugosc = values.dlugosc;
+    const kind = values.dziedzina || DOMAIN_OPTIONS[0];
+    if (!stylByKind[kind] && values.styl) stylByKind[kind] = values.styl;
   }
   const skill = findSkillFile();
   return (
@@ -24,7 +28,7 @@ export default function NewProjectPage() {
         Ustawienia zapiszą się w <code>intencja.md</code> nowego projektu, więc później zmienisz je w „⚙ Ustawienia nauki”.
         {!skill && <span className="warn"> Nie znaleziono pliku skilla – Claude dostanie instrukcje zastępcze.</span>}
       </p>
-      <NewProjectForm fields={INTENT_FIELDS} prefill={prefill} initialJob={getNewProjectJob()} />
+      <NewProjectForm fields={INTENT_FIELDS} prefill={prefill} stylByKind={stylByKind} initialJob={getNewProjectJob()} />
     </>
   );
 }

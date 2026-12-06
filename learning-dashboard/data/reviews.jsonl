@@ -84,3 +84,7 @@
 [{"op":"replace","path":"/activeTopic","value":"reactstack/1.2"}]
 [{"op":"replace","path":"/activeTopic","value":"reactstack/1.12"}]
 [{"op":"replace","path":"/activeTopic","value":"reactstack/1.11"}]
+[{"op":"replace","path":"/activeTopic","value":"reactstack/1.12"}]
+[{"op":"replace","path":"/activeTopic","value":"reactstack/1.11"}]
+[{"op":"replace","path":"/activeTopic","value":"jezyk-angielski/1.1"}]
+[{"op":"add","path":"/versions/jezyk-angielski~11.1","value":[{"id":"cedcb4f5e8","file":"tematy\\historia\\1.1\\2026-12-06_21-25-10_sredni.md","length":"sredni","note":"","createdAt":"2026-12-06T20:25:10.206Z","hash":"e6172dcc015a83d7"}]}]

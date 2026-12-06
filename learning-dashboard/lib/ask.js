@@ -38,6 +38,7 @@ ${question}
 - Po polsku, w Markdown (bloki kodu z językiem, listy, tabele gdy pomagają).
 - Konkretnie i zwięźle: zacznij od bezpośredniej odpowiedzi, potem krótkie wyjaśnienie i, jeśli pasuje, mały przykład (kod przy programowaniu; zdania, dialog lub tabela przy języku obcym i innych dziedzinach).
 - Odwołuj się do treści tematu, gdy to pomaga („jak w sekcji o …”). Jeśli pytanie wykracza poza temat, odpowiedz i tak.
+- Dopasuj odpowiedź do rodzaju nauki z intencji. Gdy to nie technologia / programowanie: Nie rób żadnych analogii ani porównań do programowania, IT czy kodu (żadnych „jak w programowaniu”, funkcji, kompilatorów, bloków kodu), nawet jeśli styl lub tło ucznia wspominają programowanie – takie sformułowanie w stylu (np. „jak w książkach do nauki programowania”) oznacza tylko sposób tłumaczenia: prosto, krok po kroku, z przykładami. Porównuj wyłącznie z tym, co pasuje do dziedziny (przy języku obcym: z językiem polskim, innymi językami, codziennymi sytuacjami).
 - Jeśli fakty mogą być nieaktualne (wersje, API), sprawdź je w sieci (WebSearch/WebFetch).
 - Nie zmieniaj żadnych plików. Odpowiedź napisz jako swoją ostatnią wiadomość, bez wstępów typu „Oto odpowiedź”.`;
 }
