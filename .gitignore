@@ -1,0 +1,37 @@
+# --- Repo zawiera tylko kod aplikacji (learning-dashboard, pomodoro, skróty) ---
+# Bazy wiedzy (folder per technologia, np. ReactStack/, dotnet/) to prywatne dane nauki.
+/*
+!/.gitignore
+!/README.md
+!/install-shortcuts.ps1
+!/learning-dashboard/
+!/pomodoro/
+
+# Zależności i buildy
+node_modules/
+.next/
+out/
+build/
+dist/
+*.tsbuildinfo
+next-env.d.ts
+
+# Sekrety i lokalna konfiguracja
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Dane prywatne / stan lokalny
+learning-dashboard/data/
+pomodoro/settings.json
+
+# Logi i śmieci systemowe
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/

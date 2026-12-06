@@ -1,0 +1,9 @@
+{
+  "_opis": "scanRoots: foldery skanowane automatycznie; każdy podfolder ze struktura.json, README.md lub rozdzialy/ to projekt (import zapisuje do pierwszego z nich). projects: dodatkowe projekty z dowolnej ścieżki, np. { \"id\": \"nodejs\", \"name\": \"NodeJs\", \"path\": \"C:/Workfolder/NodeJs\" }. id musi być stałe, bo do niego przypięta jest historia powtórek.",
+  "_intervalsDays": "Odstępy powtórek w dniach: po 1. powtórce 1 dzień, po 2. – 3 dni itd.; dalej ostatnia wartość.",
+  "intervalsDays": [1, 3, 7, 14, 30, 90],
+  "scanRoots": [
+    "C:/Workfolder/TechSelfLearning"
+  ],
+  "projects": []
+}
