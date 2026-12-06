@@ -150,7 +150,7 @@ export function startGeneration({ project, chapter, topic, note, length }) {
   };
   let proc;
   try {
-    proc = spawn(settings.claudePath, args, { cwd: project.path, windowsHide: true, stdio: ['pipe', 'pipe', 'pipe'] });
+    proc = spawn(/* turbopackIgnore: true */ settings.claudePath, args, { cwd: /* turbopackIgnore: true */ project.path, windowsHide: true, stdio: ['pipe', 'pipe', 'pipe'] });
   } catch (e) {
     throw new Error(`Nie mogę uruchomić Claude Code (${settings.claudePath}): ${e.message}`);
   }

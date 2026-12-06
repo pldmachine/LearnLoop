@@ -46,7 +46,7 @@ export function findSkillFile() {
 function skillBody() {
   const f = findSkillFile();
   if (!f) return { text: '', file: null };
-  try { return { text: fs.readFileSync(f, 'utf8').replace(/^---[\s\S]*?---\s*/, '').trim(), file: f }; }
+  try { return { text: fs.readFileSync(/* turbopackIgnore: true */ f, 'utf8').replace(/^---[\s\S]*?---\s*/, '').trim(), file: f }; }
   catch { return { text: '', file: null }; }
 }
 
@@ -193,7 +193,7 @@ export function startNewProject({ tech, slug: rawSlug, values }) {
 
   let proc;
   try {
-    proc = spawn(settings.claudePath, args, { cwd: workDir, windowsHide: true, stdio: ['pipe', 'pipe', 'pipe'] });
+    proc = spawn(settings.claudePath, args, { cwd: /* turbopackIgnore: true */ workDir, windowsHide: true, stdio: ['pipe', 'pipe', 'pipe'] });
   } catch (e) {
     fs.rmSync(workDir, { recursive: true, force: true });
     throw new Error(`Nie mogę uruchomić Claude Code (${settings.claudePath}): ${e.message}`);

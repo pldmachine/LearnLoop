@@ -41,8 +41,15 @@ function Invoke-Build {
     $p = Start-Process -FilePath $node -ArgumentList @('node_modules\next\dist\bin\next', 'build') `
         -WorkingDirectory $AppDir -WindowStyle Hidden -PassThru `
         -RedirectStandardOutput (Join-Path $PSScriptRoot 'build.log') -RedirectStandardError (Join-Path $PSScriptRoot 'build.err.log')
+    # Bez odczytu Handle zaraz po starcie PowerShell 5.1 zwraca ExitCode = $null po zakończeniu procesu
+    # (Start-Process -PassThru + przekierowanie wyjścia), przez co każde budowanie wyglądało na nieudane.
+    $null = $p.Handle
     $p.WaitForExit()
-    return ($p.ExitCode -eq 0)
+    $p.Refresh()
+    if ($null -ne $p.ExitCode) { return ($p.ExitCode -eq 0) }
+    # Zapas: kod wyjścia nieznany – sukces, gdy next build zapisał nowy BUILD_ID.
+    $id = Join-Path $AppDir '.next\BUILD_ID'
+    return ((Test-Path $id) -and (Get-Item $id).LastWriteTime -ge $p.StartTime)
 }
 
 function Start-Server {

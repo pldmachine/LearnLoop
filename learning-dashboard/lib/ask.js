@@ -53,7 +53,7 @@ export function askQuestion({ project, chapter, topic, question }) {
 
   let proc;
   try {
-    proc = spawn(settings.claudePath, args, { cwd: project.path, windowsHide: true, stdio: ['pipe', 'pipe', 'pipe'] });
+    proc = spawn(settings.claudePath, args, { cwd: /* turbopackIgnore: true */ project.path, windowsHide: true, stdio: ['pipe', 'pipe', 'pipe'] });
   } catch (e) {
     return updateQuestion(topic.key, q.id, { status: 'error', error: `Nie mogę uruchomić Claude Code: ${e.message}` });
   }

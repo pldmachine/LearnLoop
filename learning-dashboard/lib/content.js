@@ -17,7 +17,7 @@ function listMarkdownSources(projectPath) {
   const files = [];
   for (const d of CHAPTER_DIRS) {
     try {
-      for (const f of fs.readdirSync(path.join(projectPath, d))) if (f.toLowerCase().endsWith('.md')) files.push(path.join(projectPath, d, f));
+      for (const f of fs.readdirSync(path.join(/* turbopackIgnore: true */ projectPath, d))) if (f.toLowerCase().endsWith('.md')) files.push(path.join(/* turbopackIgnore: true */ projectPath, d, f));
     } catch { /* brak folderu */ }
   }
   try {
