@@ -236,3 +236,15 @@ body.resizing { cursor: col-resize; user-select: none; }
 .newproj-steps { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:3px; }
 .newproj-steps li { color: var(--muted); }
 .newproj-steps li.ok { color: var(--fg); }
+
+/* Film z tematu (X Pilot) */
+.video-panel { background: var(--card); border:1px solid var(--line); border-radius:10px; padding:10px 12px; margin: -8px 0 18px; display:flex; flex-direction:column; gap:8px; }
+.video-panel.closed { background: transparent; border: none; padding: 0; align-items: flex-end; margin-top: -10px; }
+.video-head { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+.video-opts { gap: 14px; }
+.video-script { font: .82rem/1.45 ui-monospace, Consolas, monospace; padding:8px; border:1px solid var(--line); border-radius:6px; background: var(--bg); color: var(--fg); width:100%; resize: vertical; }
+.video-outline-head { display:flex; gap:10px; align-items:baseline; flex-wrap:wrap; }
+.video-outline { margin:0; padding-left: 26px; font-size:.86rem; max-height: 320px; overflow:auto; }
+.video-outline li { margin: 3px 0; }
+.video-player { width:100%; aspect-ratio: 16 / 9; border:0; border-radius:8px; background:#000; }
+.video-panel > .btn { align-self: flex-start; }

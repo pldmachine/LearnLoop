@@ -161,3 +161,15 @@ export function deleteQuestion(key, id) {
   getDb().update((d) => { if (!d.questions) d.questions = {}; d.questions[key] = list; });
   return list;
 }
+
+// ---------- Filmy z X Pilot ----------
+// videos: { "<projekt>/<temat>": { status, script, style, duration, conversationId, messageId, outline, previewUrl, renderId, file, cost, error, … } }
+export function getVideo(key) {
+  const v = getDb().data.videos?.[key];
+  return v ? plain(v) : null;
+}
+export function setVideo(key, patch) {
+  const v = { ...(getVideo(key) || {}), pollError: null, ...patch, updatedAt: new Date().toISOString() };
+  getDb().update((d) => { d.videos = { ...(d.videos || {}), [key]: v }; });
+  return getVideo(key);
+}

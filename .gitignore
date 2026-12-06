@@ -27,3 +27,6 @@ Thumbs.db
 desktop.ini
 .vscode/
 .idea/
+
+# Filmy z X Pilot (duże pliki MP4)
+filmy/
