@@ -120,9 +120,15 @@ const css = () => {
   * { box-sizing: border-box; }
   html, body { margin:0; width:${W}px; height:${H}px; overflow:hidden; }
   body { font-family: 'Segoe UI', 'Noto Sans', Inter, Arial, sans-serif; color:#0f172a; background: linear-gradient(135deg,#ffffff 0%,#eef2ff 100%); }
-  .slide { position:absolute; inset:0; padding: 70px 110px 270px; display:flex; flex-direction:column; }
-  .kicker { font-size: 28px; color:#3b6ee8; font-weight:600; margin-bottom: 10px; }
-  h1 { font-size: 62px; line-height:1.1; margin:0 0 34px; font-weight:700; }
+  .slide { position:absolute; inset:0; display:flex; flex-direction:column; }
+  /* Nagłówek jak pasek strony: tło, akcent z lewej i linia oddzielająca od treści */
+  header { flex:none; display:flex; align-items:center; gap: 34px; padding: 34px 110px 30px; background:#ffffff;
+    border-bottom: 3px solid #dbe4ff; box-shadow: 0 6px 24px rgba(15,23,42,.06); }
+  header .accent { width: 10px; align-self: stretch; border-radius: 5px; background: linear-gradient(180deg,#3b6ee8,#6d9bff); }
+  header .titles { min-width:0; }
+  .kicker { font-size: 26px; color:#64748b; font-weight:600; letter-spacing:.04em; text-transform: uppercase; margin-bottom: 6px; }
+  h1 { font-size: 56px; line-height:1.12; margin:0; font-weight:700; color:#0f172a; }
+  .slide > .content { padding: 46px 110px 70px; }
   .content { flex:1; min-height:0; display:flex; flex-direction:column; justify-content:center; gap: 26px; }
   .text { font-size: 38px; line-height:1.45; }
   .text p { margin: 0 0 10px; }
@@ -159,7 +165,8 @@ const css = () => {
   .foot { position:absolute; left:110px; right:110px; bottom:44px; display:flex; align-items:center; gap:24px; font-size:24px; color:#64748b; }
   .bar { flex:1; height:8px; background:#e2e8f0; border-radius:4px; overflow:hidden; }
   .bar i { display:block; height:100%; background:#3b6ee8; }
-  .cover { justify-content:center; padding-bottom: 80px; background: linear-gradient(135deg,#1e293b 0%,#3b6ee8 100%); color:#fff; }
+  .cover { justify-content:center; padding: 0 110px 80px; background: linear-gradient(135deg,#1e293b 0%,#3b6ee8 100%); color:#fff; }
+  .cover .kicker { text-transform:none; letter-spacing:0; }
   .cover h1 { font-size: 88px; margin-bottom: 30px; }
   .cover .kicker { color:#bfdbfe; font-size: 34px; }
   `;
@@ -171,11 +178,11 @@ function slideHtml({ kicker, title, parts, index, total, cover }) {
   const visual = codes || parts?.mermaid ? `<div class="visual">${codes ? `<div class="codes">${codes}</div>` : ''}${parts?.mermaid ? '<div class="diagram" id="diagram"></div>' : ''}</div>` : '';
   return `<!doctype html><html lang="pl"><head><meta charset="utf-8"><style>${css()}</style></head><body>
 <div class="slide${cover ? ' cover' : ''}">
-  <div class="kicker">${esc(kicker)}</div>
-  <h1>${esc(title)}</h1>
-  ${cover ? '' : `<div class="content">${text ? `<div class="text">${text}</div>` : ''}${visual}</div>`}
+  ${cover
+    ? `<div class="kicker">${esc(kicker)}</div><h1>${esc(title)}</h1>`
+    : `<header><div class="accent"></div><div class="titles"><div class="kicker">${esc(kicker)}</div><h1>${esc(title)}</h1></div></header>
+  <div class="content">${text ? `<div class="text">${text}</div>` : ''}${visual}</div>`}
 </div>
-${cover ? '' : `<div class="sub" id="sub"></div><div class="foot"><span>${index} / ${total}</span><div class="bar"><i style="width:${Math.round((index / total) * 100)}%"></i></div></div>`}
 </body></html>`;
 }
 
