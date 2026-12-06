@@ -22,10 +22,6 @@ W dobie AI coraz mniej patrze na szczegóły implementacyjne kodu co sprawia ze 
 
 Prosto, jak w ksiażkach do nauki programowania
 
-## Długość tematu
-
-Wyczerpująco (20+ min)
-
 ## Dodatkowe uwagi
 
 Dodaj sekcje z szybkim przypomnieniem

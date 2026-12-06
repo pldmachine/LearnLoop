@@ -26,10 +26,6 @@ C1 (mechanizmy wewnętrzne)
 
 Prosto i krok po kroku, jak w dobrym podręczniku
 
-## Długość tematu
-
-Wyczerpująco (20+ min)
-
 ## Dodatkowe uwagi
 
 —

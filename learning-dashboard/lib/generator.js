@@ -7,7 +7,7 @@ import { spawn, execFile } from 'node:child_process';
 import { readConfig } from './scan.js';
 import { contentIndex, getTopicContent, topicFilePath, topicIdOf, TOPICS_DIR } from './content.js';
 import { readIntent, INTENT_FIELDS, INTENT_FILE } from './intent.js';
-import { lengthById, lengthFromIntent, archiveCurrent } from './versions.js';
+import { lengthById, archiveCurrent } from './versions.js';
 
 export const SKILL_NAME = 'nauka-temat';
 export const SKILL_PATH = path.join(os.homedir(), '.claude', 'skills', SKILL_NAME, 'SKILL.md');
@@ -47,8 +47,9 @@ function planText(project, current, idx) {
   return lines.join('\n');
 }
 
-export function defaultLength(project) {
-  return lengthFromIntent(readIntent(project).values.dlugosc);
+// Długość wybiera się przy generowaniu tematu (pasek nad treścią); domyślnie ostatnio użyta, a bez historii – średnia.
+export function defaultLength() {
+  return 'sredni';
 }
 
 export function buildPrompt(project, chapter, topic, note, lengthId) {
@@ -86,7 +87,7 @@ Tematy oznaczone [ma treść] mają już materiał: w folderze \`${TOPICS_DIR}/\
 
 # Długość i stopień zaawansowania tej wersji
 ${len.prompt}
-Długość decyduje o głębokości: im dłuższy temat, tym więcej dokładniejszych i bardziej zaawansowanych elementów. Ta wskazówka ma pierwszeństwo przed polem „Długość tematu” z intencji.
+Długość decyduje o głębokości: im dłuższy temat, tym więcej dokładniejszych i bardziej zaawansowanych elementów. Ta wskazówka ma pierwszeństwo przed wskazówkami o długości z intencji i skilla.
 
 # Zadanie
 - Temat: **${topic.title}** (id: ${id}), rozdział: ${chapter ? `${chapter.num} – ${chapter.name}` : '—'}.

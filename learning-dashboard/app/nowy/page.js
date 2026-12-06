@@ -7,13 +7,12 @@ import NewProjectForm from './NewProjectForm';
 export const dynamic = 'force-dynamic';
 
 export default function NewProjectPage() {
-  // Podpowiedzi z istniejących projektów: długość z dowolnego, styl tylko z projektu tej samej dziedziny
+  // Podpowiedź stylu tylko z projektu tej samej dziedziny
   // (np. „jak w książkach do nauki programowania” nie pasuje do nauki angielskiego).
   const prefill = {};
   const stylByKind = {};
   for (const d of listProjectDefs().defs) {
     const { values } = readIntent(d);
-    if (!prefill.dlugosc && values.dlugosc) prefill.dlugosc = values.dlugosc;
     const kind = values.dziedzina || DOMAIN_OPTIONS[0];
     if (!stylByKind[kind] && values.styl) stylByKind[kind] = values.styl;
   }

@@ -14,7 +14,6 @@ export const INTENT_FIELDS = [
   { id: 'tlo', label: 'Co już znam (tło)', type: 'text', placeholder: 'np. C#/.NET 10 lat, React 3 lata, Windows… albo: angielski ok. B1, rozumiem teksty, gorzej z mówieniem' },
   { id: 'poziom', label: 'Docelowy poziom', type: 'select', options: ['A1–A2 (podstawy)', 'B1 (praktyka)', 'B2 (swobodnie, umiem wyjaśnić dlaczego)', 'C1 (mechanizmy wewnętrzne)'] },
   { id: 'styl', label: 'Styl tłumaczenia', type: 'text', placeholder: 'np. prosto, pełnymi zdaniami, dużo przykładów (kod, zdania, dialogi), porównania do tego, co znam…' },
-  { id: 'dlugosc', label: 'Długość tematu', type: 'select', options: ['Krótko (ok. 5 min czytania)', 'Średnio (ok. 10–15 min)', 'Wyczerpująco (20+ min)'] },
   { id: 'uwagi', label: 'Dodatkowe uwagi', type: 'text', placeholder: 'np. zawsze dodaj sekcję „Jak o tym mówić na rozmowie” i pytania kontrolne' },
 ];
 
