@@ -226,3 +226,13 @@ pre.gen-error { white-space: pre-wrap; color: var(--stale); font-size:.78rem; ma
 .qa-resize::after { content:''; position:absolute; left: 3px; top: 0; bottom: 0; width: 2px; background: transparent; transition: background .15s; }
 .qa-resize:hover::after, body.resizing .qa-resize::after { background: var(--accent); }
 body.resizing { cursor: col-resize; user-select: none; }
+
+/* Nowy projekt nauki (/nowy) */
+.text-input { font: inherit; font-size:.9rem; padding:8px; border:1px solid var(--line); border-radius:6px; background: var(--card); color: var(--fg); width:100%; }
+.head-actions { display:flex; gap:8px; align-items:flex-start; flex-wrap:wrap; }
+.newproj-status { max-width: 720px; display:flex; flex-direction:column; gap:6px; padding:14px 16px; }
+.newproj-bar { height:8px; margin:4px 0; }
+.newproj-bar span { transition: width .6s ease; }
+.newproj-steps { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:3px; }
+.newproj-steps li { color: var(--muted); }
+.newproj-steps li.ok { color: var(--fg); }

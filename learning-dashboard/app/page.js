@@ -41,7 +41,10 @@ export default function Home() {
     <>
       <div className="head-row">
         <h1>Projekty nauki</h1>
-        <ImportButton />
+        <div className="head-actions">
+          <Link href="/nowy" className="btn">✨ Nowy projekt z AI</Link>
+          <ImportButton />
+        </div>
       </div>
       {configError && <p className="warn">{configError}</p>}
       <section className="due-section">
@@ -81,7 +84,7 @@ export default function Home() {
         })}
       </div>
       <p className="muted small footer">
-        Nowy projekt: zaimportuj <code>struktura.json</code> przyciskiem powyżej, wrzuć folder bazy do jednego z <code>scanRoots</code> albo dopisz go w <code>{configPath}</code>. Lista odświeża się przy każdym wejściu na stronę.
+        Nowy projekt: „✨ Nowy projekt z AI” (Claude zakłada bazę wiedzy), zaimportuj <code>struktura.json</code> przyciskiem powyżej, wrzuć folder bazy do jednego z <code>scanRoots</code> albo dopisz go w <code>{configPath}</code>. Lista odświeża się przy każdym wejściu na stronę.
       </p>
     </>
   );
