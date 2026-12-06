@@ -18,6 +18,7 @@ import { getTopicContent, topicIdOf } from './content.js';
 import { readIntent, INTENT_FIELDS } from './intent.js';
 import { generatorSettings } from './generator.js';
 import { getVideo, setVideo } from './db.js';
+import { buildLocalVideo, cancelLocal, isBuilding, LOCAL_VOICES } from './localVideo.js';
 
 const API = (process.env.XPILOT_API_BASE_URL || 'https://api.x-pilot.ai').replace(/\/$/, '');
 const SCRIPT_TIMEOUT_MS = 15 * 60 * 1000;
@@ -34,7 +35,7 @@ export const DURATIONS = [
   { id: 'short', label: 'Krótki (1–3 min)', scenes: '5–7' },
   { id: 'deep', label: 'Dłuższy (3–10 min)', scenes: '8–12' },
 ];
-const ACTIVE = new Set(['scripting', 'outlining', 'producing', 'rendering']);
+const ACTIVE = new Set(['scripting', 'outlining', 'producing', 'rendering', 'building']);
 
 const procs = () => (globalThis.__videoProcs ||= new Map());
 const lastPoll = () => (globalThis.__videoPoll ||= new Map());
@@ -280,6 +281,8 @@ export async function videoAction({ project, chapter, topic }, action, opts = {}
       const patch = { script };
       if (STYLES.some((s) => s.id === opts.style)) patch.style = opts.style;
       if (DURATIONS.some((d) => d.id === opts.duration)) patch.duration = opts.duration;
+      if (['local', 'xpilot'].includes(opts.engine)) patch.engine = opts.engine;
+      if (LOCAL_VOICES.some((x) => x.id === opts.localVoice)) patch.localVoice = opts.localVoice;
       if (opts.voice?.id && [1, 2].includes(Number(opts.voice.version))) patch.voice = { id: String(opts.voice.id), version: Number(opts.voice.version) };
       return setVideo(key, patch);
     }
@@ -323,7 +326,12 @@ export async function videoAction({ project, chapter, topic }, action, opts = {}
       const d = await xp('POST', `/v1/video-agents/conversations/${v.conversationId}/renders`, {}, { idem: crypto.randomUUID() });
       return setVideo(key, { status: 'rendering', renderId: d.render_id, renderProgress: d.progress ?? 0, error: null, startedAt: new Date().toISOString() });
     }
+    case 'local': { // lokalny film: slajdy + Edge TTS + ffmpeg
+      if (opts.script) await videoAction({ project, chapter, topic }, 'saveScript', opts);
+      return buildLocalVideo({ project, chapter, topic }, { voice: opts.localVoice });
+    }
     case 'stop': {
+      if (v.status === 'building') { cancelLocal(key); return setVideo(key, { status: 'script', error: null }); }
       if (v.status === 'scripting') { setVideo(key, { status: v.script ? 'script' : 'new' }); cancelScript(key); return getVideo(key); }
       if (v.conversationId && (v.status === 'outlining' || v.status === 'producing')) {
         await xp('POST', `/v1/video-agents/conversations/${v.conversationId}/stop`, null, { idem: crypto.randomUUID() }).catch(() => {});
@@ -331,7 +339,7 @@ export async function videoAction({ project, chapter, topic }, action, opts = {}
       return setVideo(key, { status: v.script ? 'script' : 'new', error: null });
     }
     case 'retry': {
-      const back = v.errorStep === 'render' ? 'preview' : v.errorStep === 'producing' || v.errorStep === 'outline' ? (v.outline ? 'outline' : 'script') : v.script ? 'script' : 'new';
+      const back = v.errorStep === 'local' ? 'script' : v.errorStep === 'render' ? 'preview' : v.errorStep === 'producing' || v.errorStep === 'outline' ? (v.outline ? 'outline' : 'script') : v.script ? 'script' : 'new';
       return setVideo(key, { status: back, error: null, errorStep: null });
     }
     case 'reset': {
@@ -363,6 +371,9 @@ export async function refreshVideo(found) {
   if (!v) return null;
   if (v.status === 'scripting' && !procs().has(key)) {
     return setVideo(key, { status: 'error', errorStep: 'script', error: 'Przerwane (aplikacja została uruchomiona ponownie). Spróbuj ponownie.' });
+  }
+  if (v.status === 'building' && !isBuilding(key)) {
+    return setVideo(key, { status: 'error', errorStep: 'local', error: 'Przerwane (aplikacja została uruchomiona ponownie). Spróbuj ponownie.' });
   }
   if (!['outlining', 'producing', 'rendering'].includes(v.status)) return v;
   const now = Date.now();

@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import { api } from '@/lib/client';
 
-const ACTIVE = ['scripting', 'outlining', 'producing', 'rendering'];
+const ACTIVE = ['scripting', 'outlining', 'producing', 'rendering', 'building'];
 const elapsed = (from) => {
   const s = Math.max(0, Math.round((Date.now() - new Date(from)) / 1000));
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
@@ -10,8 +10,9 @@ const elapsed = (from) => {
 const kr = (n) => (n == null ? '—' : `${Math.round(n)} kr.`);
 const mmss = (s) => (s ? `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}` : '—');
 
-// Film z tematu przez X Pilot: scenariusz (Claude) → plan scen (X Pilot, tanio) → film (główny koszt) → MP4.
-export default function VideoPanel({ projectId, topicId, initial, hasKey, styles, durations, hasContent }) {
+// Film z tematu. Scenariusz (Claude), potem silnik: lokalny (slajdy + Edge TTS + ffmpeg, za darmo)
+// albo X Pilot (plan scen → film, płatny) → MP4.
+export default function VideoPanel({ projectId, topicId, initial, hasKey, styles, durations, localVoices, hasContent }) {
   const [v, setV] = useState(initial);
   const [open, setOpen] = useState(initial.status !== 'new');
   const [script, setScript] = useState(initial.script || '');
@@ -21,6 +22,9 @@ export default function VideoPanel({ projectId, topicId, initial, hasKey, styles
   const [voices, setVoices] = useState(null);
   const [voice, setVoice] = useState(initial.voice ? `${initial.voice.version}:${initial.voice.id}` : '2:2889');
   const [playing, setPlaying] = useState(null);
+  const [engine, setEngine] = useState(initial.engine || 'local');
+  const [localVoice, setLocalVoice] = useState(initial.localVoice || localVoices[0].id);
+  const xpilot = engine === 'xpilot';
   const [credits, setCredits] = useState(null);
   const [error, setError] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -41,11 +45,17 @@ export default function VideoPanel({ projectId, topicId, initial, hasKey, styles
   }, [open, hasKey, q, v.status === 'preview']); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
-    if (!open || !hasKey || voices) return;
+    if (!open || !hasKey || voices || !xpilot) return;
     api('GET', '/api/video/voice').then((d) => setVoices(d.voices || [])).catch(() => setVoices([]));
-  }, [open, hasKey, voices]);
+  }, [open, hasKey, voices, xpilot]);
 
   const voiceObj = () => { const [version, id] = voice.split(':'); return { id, version: Number(version) }; };
+  function playLocal() {
+    setPlaying(localVoice);
+    const a = new Audio(`/api/video/voice?edge=${encodeURIComponent(localVoice)}`);
+    a.onended = a.onerror = () => setPlaying(null);
+    a.play().catch(() => setPlaying(null));
+  }
   async function playSample() {
     const cur = voices?.find((x) => `${x.version}:${x.id}` === voice);
     if (!cur) return;
@@ -84,7 +94,7 @@ export default function VideoPanel({ projectId, topicId, initial, hasKey, styles
   if (!open) {
     return (
       <div className="video-panel closed">
-        <button className="btn ghost" onClick={() => setOpen(true)} title="Zrób krótki film edukacyjny z tego tematu (X Pilot)">🎬 Generuj film</button>
+        <button className="btn ghost" onClick={() => setOpen(true)} title="Zrób krótki film edukacyjny z tego tematu">🎬 Generuj film</button>
       </div>
     );
   }
@@ -97,39 +107,53 @@ export default function VideoPanel({ projectId, topicId, initial, hasKey, styles
       <div className="video-head">
         <b>🎬 Film z tematu</b>
         <span className="muted small">
-          {{ new: 'krok 1 z 3: scenariusz', scripting: 'krok 1 z 3: scenariusz', script: 'krok 1 z 3: scenariusz', outlining: 'krok 2 z 3: plan scen', outline: 'krok 2 z 3: plan scen', producing: 'krok 3 z 3: film', preview: 'film gotowy', rendering: 'eksport MP4', done: 'MP4 zapisany', error: 'błąd' }[v.status]}
-          {v.cost != null && <> · wydano {kr(v.cost)}</>}
-          {credits != null && <> · saldo {kr(credits)}</>}
+          {{ new: 'krok 1 z 3: scenariusz', scripting: 'krok 1 z 3: scenariusz', script: 'krok 1 z 3: scenariusz', building: 'tworzę film lokalnie', outlining: 'krok 2 z 3: plan scen', outline: 'krok 2 z 3: plan scen', producing: 'krok 3 z 3: film', preview: 'film gotowy', rendering: 'eksport MP4', done: 'MP4 zapisany', error: 'błąd' }[v.status]}
+          {v.cost != null && v.engine !== 'local' && <> · wydano {kr(v.cost)}</>}
+          {credits != null && xpilot && <> · saldo X Pilot {kr(credits)}</>}
         </span>
         <span className="tb-spacer" />
         {!active && v.status !== 'new' && v.status !== 'script' && (
-          <button className="btn ghost small" onClick={() => act('reset', {}, 'Zacząć nowy film od scenariusza? Obecny film zostaje w X Pilot (i zapisany MP4 na dysku), ale aplikacja przestanie go pokazywać.')}>↺ Nowy film</button>
+          <button className="btn ghost small" onClick={() => act('reset', {}, 'Zacząć nowy film od scenariusza? Zapisany MP4 zostaje na dysku, dopóki nowy film go nie zastąpi.')}>↺ Nowy film</button>
         )}
         {v.status === 'new' && <button className="btn ghost small" onClick={() => setOpen(false)}>Zwiń</button>}
       </div>
 
-      {!hasKey && (
+      {!hasKey && xpilot && (
         <p className="warn small">Brak klucza X Pilot. Dopisz linię <code>XPILOT_API_KEY=…</code> do pliku <code>learning-dashboard\.env.local</code> (jest poza gitem) albo ustaw zmienną środowiskową XPILOT_API_KEY, potem „Przebuduj” w zasobniku. Klucz utworzysz w app.x-pilot.ai → Developers → Console.</p>
       )}
       {error && <p className="warn small">{error}</p>}
       {v.status !== 'error' && v.error && <p className="warn small">{v.error}</p>}
-      {v.pollError && <p className="muted small">Chwilowy problem z X Pilot: {v.pollError}</p>}
+      {v.pollError && xpilot && <p className="muted small">Chwilowy problem z X Pilot: {v.pollError}</p>}
 
       {(v.status === 'new' || v.status === 'script') && (
         <div className="toolbar-row video-opts">
           <div className="tb-group">
+            <span className="tb-label">Silnik</span>
+            <div className="segmented">
+              <button type="button" className={!xpilot ? 'on' : ''} onClick={() => setEngine('local')} title="Slajdy z kodem + darmowy lektor Edge TTS, film składany na Twoim komputerze">Lokalnie · za darmo</button>
+              <button type="button" className={xpilot ? 'on' : ''} onClick={() => setEngine('xpilot')} title="Animowany film z X Pilot (płatny, ok. 170–200 kredytów za 2–3 min)">X Pilot · płatny</button>
+            </div>
+          </div>
+          {xpilot && <div className="tb-group">
             <span className="tb-label">Styl</span>
             <div className="segmented">
               {styles.map((s) => <button key={s.id} type="button" className={style === s.id ? 'on' : ''} onClick={() => setStyle(s.id)}>{s.label}</button>)}
             </div>
-          </div>
+          </div>}
           <div className="tb-group">
             <span className="tb-label">Długość</span>
             <div className="segmented">
               {durations.map((d) => <button key={d.id} type="button" className={duration === d.id ? 'on' : ''} onClick={() => setDuration(d.id)}>{d.label}</button>)}
             </div>
           </div>
-          <div className="tb-group">
+          {!xpilot && <div className="tb-group">
+            <span className="tb-label">Lektor</span>
+            <select value={localVoice} onChange={(e) => setLocalVoice(e.target.value)}>
+              {localVoices.map((x) => <option key={x.id} value={x.id}>{x.title} · {x.tags.includes('female') ? 'kobieta' : 'mężczyzna'}</option>)}
+            </select>
+            <button type="button" className="btn ghost small icon-btn" onClick={playLocal} disabled={!!playing} title="Odsłuchaj próbkę głosu (za darmo)">{playing ? '…' : '▶'}</button>
+          </div>}
+          {xpilot && <div className="tb-group">
             <span className="tb-label">Lektor</span>
             <select value={voice} onChange={(e) => setVoice(e.target.value)} disabled={!voices?.length}>
               {!voices?.length && <option value={voice}>{voices ? 'brak listy głosów' : 'wczytuję…'}</option>}
@@ -145,13 +169,13 @@ export default function VideoPanel({ projectId, topicId, initial, hasKey, styles
               )}
             </select>
             <button type="button" className="btn ghost small icon-btn" onClick={playSample} disabled={!voices?.length || !!playing} title="Odsłuchaj próbkę głosu">{playing ? '…' : '▶'}</button>
-          </div>
+          </div>}
         </div>
       )}
 
       {v.status === 'new' && (
         <>
-          <p className="muted small">Claude przerobi {hasContent ? 'treść tematu' : 'temat'} na scenariusz dydaktyczny (haczyk → intuicja → przykład → pułapka → podsumowanie), z narracją lektora dla każdej sceny. Scenariusz możesz poprawić, zanim cokolwiek trafi do X Pilot. Ten krok nie zużywa kredytów X Pilot.</p>
+          <p className="muted small">Claude przerobi {hasContent ? 'treść tematu' : 'temat'} na scenariusz dydaktyczny (haczyk → intuicja → przykład → pułapka → podsumowanie), z narracją lektora dla każdej sceny. Scenariusz możesz poprawić, zanim powstanie film. Ten krok nie zużywa kredytów X Pilot.</p>
           <button className="btn" disabled={busy} onClick={() => act('script', { style, duration })}>✍ Napisz scenariusz</button>
         </>
       )}
@@ -173,13 +197,24 @@ export default function VideoPanel({ projectId, topicId, initial, hasKey, styles
             <span className="muted small">{sceneCount} scen · {script.length} znaków{scriptDirty && ' · zmiany niezapisane'}</span>
             <span className="tb-spacer" />
             <button className="btn ghost small" disabled={busy} onClick={() => act('script', { style, duration }, 'Napisać scenariusz od nowa? Obecny zostanie zastąpiony.')}>✍ Napisz od nowa</button>
-            {scriptDirty && <button className="btn ghost small" disabled={busy} onClick={() => act('saveScript', { script, style, duration, voice: voiceObj() })}>Zapisz</button>}
-            <button className="btn" disabled={busy || !hasKey} onClick={() => act('outline', { script, style, duration, voice: voiceObj() },
+            {scriptDirty && <button className="btn ghost small" disabled={busy} onClick={() => act('saveScript', { script, style, duration, voice: voiceObj(), engine, localVoice })}>Zapisz</button>}
+            {!xpilot && <button className="btn" disabled={busy} onClick={() => act('local', { script, style, duration, engine, localVoice })}>🎬 Zrób film</button>}
+            {xpilot && <button className="btn" disabled={busy || !hasKey} onClick={() => act('outline', { script, style, duration, voice: voiceObj(), engine },
               'Wysłać scenariusz do X Pilot? X Pilot ułoży plan scen i zatrzyma się na zatwierdzenie. Ten krok kosztuje zwykle kilkanaście kredytów.')}>
               Dalej: plan scen w X Pilot →
-            </button>
+            </button>}
           </div>
         </>
+      )}
+
+      {v.status === 'building' && (
+        <div className="gen-status gen-running">
+          <div className="gen-status-head"><span className="spinner" />
+            <b>{v.build?.step || 'Tworzę film…'}</b>
+            <span className="muted small">{elapsed(v.startedAt)}</span>
+            <button className="btn danger-btn small" onClick={() => act('stop')}>■ Przerwij</button></div>
+          <div className="bar video-progress"><i style={{ width: `${Math.round(((v.build?.done || 0) / (v.build?.total || 1)) * 100)}%` }} /></div>
+        </div>
       )}
 
       {(v.status === 'outlining' || v.status === 'producing') && (
@@ -214,7 +249,7 @@ export default function VideoPanel({ projectId, topicId, initial, hasKey, styles
         </>
       )}
 
-      {(v.status === 'preview' || v.status === 'rendering' || v.status === 'done') && v.previewUrl && (
+      {(v.status === 'preview' || v.status === 'rendering' || v.status === 'done') && (v.previewUrl || v.hasFile) && (
         <>
           {v.status === 'done' && v.hasFile ? (
             <video className="video-player" controls preload="metadata" src={`/api/video/file?${q}`} />
@@ -222,7 +257,9 @@ export default function VideoPanel({ projectId, topicId, initial, hasKey, styles
             <iframe className="video-player" src={v.previewUrl} allow="autoplay; fullscreen" allowFullScreen title="Podgląd filmu" />
           )}
           <div className="toolbar-row">
-            <a href={v.previewUrl} target="_blank" rel="noreferrer" className="small">Otwórz podgląd w X Pilot ↗</a>
+            {v.previewUrl
+              ? <a href={v.previewUrl} target="_blank" rel="noreferrer" className="small">Otwórz podgląd w X Pilot ↗</a>
+              : <span className="muted small">film lokalny{v.build?.seconds ? ` · ${mmss(v.build.seconds)} min` : ''} · lektor {localVoices.find((x) => x.id === v.localVoice)?.title || ''}</span>}
             <span className="tb-spacer" />
             {v.status === 'preview' && (
               <button className="btn" disabled={busy} onClick={() => act('render', {}, 'Wyeksportować film do MP4 i zapisać w folderze projektu (filmy\\)? Eksport nie zużywa dodatkowych kredytów.')}>⬇ Zapisz jako MP4</button>

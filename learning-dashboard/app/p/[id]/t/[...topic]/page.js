@@ -14,6 +14,7 @@ import VersionBanner from './VersionBanner';
 import VideoPanel from './VideoPanel';
 import { getVideo } from '@/lib/db';
 import { publicVideo, hasApiKey, STYLES, DURATIONS } from '@/lib/video';
+import { LOCAL_VOICES } from '@/lib/localVideo';
 import { LENGTHS, listVersions, readVersion, archiveCurrent } from '@/lib/versions';
 import { defaultLength } from '@/lib/generator';
 
@@ -82,7 +83,7 @@ export default async function StudyPage({ params, searchParams }) {
         initialJob={getJob(topic.key)} initialRunning={runningJob()} />
 
       <VideoPanel projectId={project.id} topicId={topicId} initial={publicVideo(getVideo(topic.key))}
-        hasKey={hasApiKey()} styles={STYLES} durations={DURATIONS} hasContent={!!content} />
+        hasKey={hasApiKey()} styles={STYLES} durations={DURATIONS} localVoices={LOCAL_VOICES} hasContent={!!content} />
 
       {shown && <VersionBanner projectId={project.id} topicId={topicId}
         version={{ id: shown.version.id, createdAt: shown.version.createdAt, lengthLabel: shown.version.lengthLabel, note: shown.version.note }} />}

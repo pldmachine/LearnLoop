@@ -1,5 +1,5 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  serverExternalPackages: ['lowdb'],
+  serverExternalPackages: ['lowdb', 'playwright-core', 'msedge-tts', 'ffmpeg-static'],
 };
 export default nextConfig;
