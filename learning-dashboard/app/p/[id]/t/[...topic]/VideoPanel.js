@@ -18,6 +18,9 @@ export default function VideoPanel({ projectId, topicId, initial, hasKey, styles
   const [style, setStyle] = useState(initial.style || styles[0].id);
   const [duration, setDuration] = useState(initial.duration || durations[0].id);
   const [revise, setRevise] = useState('');
+  const [voices, setVoices] = useState(null);
+  const [voice, setVoice] = useState(initial.voice ? `${initial.voice.version}:${initial.voice.id}` : '2:2889');
+  const [playing, setPlaying] = useState(null);
   const [credits, setCredits] = useState(null);
   const [error, setError] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -36,6 +39,30 @@ export default function VideoPanel({ projectId, topicId, initial, hasKey, styles
     if (!open || !hasKey) return;
     api('GET', `/api/video?${q}&credits=1`).then((d) => { setCredits(d.credits ?? null); apply(d.video); }).catch(() => {});
   }, [open, hasKey, q, v.status === 'preview']); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    if (!open || !hasKey || voices) return;
+    api('GET', '/api/video/voice').then((d) => setVoices(d.voices || [])).catch(() => setVoices([]));
+  }, [open, hasKey, voices]);
+
+  const voiceObj = () => { const [version, id] = voice.split(':'); return { id, version: Number(version) }; };
+  async function playSample() {
+    const cur = voices?.find((x) => `${x.version}:${x.id}` === voice);
+    if (!cur) return;
+    let url = cur.sample;
+    if (!url) {
+      if (!confirm(`Wygenerować próbkę głosu „${cur.title}” w X Pilot? To płatne, ale tanie (krótkie zdanie), i robi się tylko raz – próbka zostaje zapisana.`)) return;
+      setPlaying(voice);
+      try {
+        url = (await api('POST', '/api/video/voice', { id: cur.id, version: cur.version })).url;
+        setVoices((vs) => vs.map((x) => (x === cur ? { ...x, sample: url } : x)));
+      } catch (e) { setError(e.message); setPlaying(null); return; }
+    }
+    setPlaying(voice);
+    const a = new Audio(url);
+    a.onended = a.onerror = () => setPlaying(null);
+    a.play().catch(() => setPlaying(null));
+  }
 
   useEffect(() => {
     if (!active) return;
@@ -85,6 +112,7 @@ export default function VideoPanel({ projectId, topicId, initial, hasKey, styles
         <p className="warn small">Brak klucza X Pilot. Dopisz linię <code>XPILOT_API_KEY=…</code> do pliku <code>learning-dashboard\.env.local</code> (jest poza gitem) albo ustaw zmienną środowiskową XPILOT_API_KEY, potem „Przebuduj” w zasobniku. Klucz utworzysz w app.x-pilot.ai → Developers → Console.</p>
       )}
       {error && <p className="warn small">{error}</p>}
+      {v.status !== 'error' && v.error && <p className="warn small">{v.error}</p>}
       {v.pollError && <p className="muted small">Chwilowy problem z X Pilot: {v.pollError}</p>}
 
       {(v.status === 'new' || v.status === 'script') && (
@@ -100,6 +128,23 @@ export default function VideoPanel({ projectId, topicId, initial, hasKey, styles
             <div className="segmented">
               {durations.map((d) => <button key={d.id} type="button" className={duration === d.id ? 'on' : ''} onClick={() => setDuration(d.id)}>{d.label}</button>)}
             </div>
+          </div>
+          <div className="tb-group">
+            <span className="tb-label">Lektor</span>
+            <select value={voice} onChange={(e) => setVoice(e.target.value)} disabled={!voices?.length}>
+              {!voices?.length && <option value={voice}>{voices ? 'brak listy głosów' : 'wczytuję…'}</option>}
+              {voices?.some((x) => x.native) && (
+                <optgroup label="Natywne polskie (zalecane)">
+                  {voices.filter((x) => x.native).map((x) => <option key={x.id} value={`${x.version}:${x.id}`}>{x.title} · {x.tags.includes('female') ? 'kobieta' : 'mężczyzna'}</option>)}
+                </optgroup>
+              )}
+              {voices?.some((x) => !x.native) && (
+                <optgroup label="Głosy społeczności X Pilot">
+                  {voices.filter((x) => !x.native).map((x) => <option key={x.id} value={`${x.version}:${x.id}`}>{x.title} · {x.tags.slice(0, 2).join(', ')}</option>)}
+                </optgroup>
+              )}
+            </select>
+            <button type="button" className="btn ghost small icon-btn" onClick={playSample} disabled={!voices?.length || !!playing} title="Odsłuchaj próbkę głosu">{playing ? '…' : '▶'}</button>
           </div>
         </div>
       )}
@@ -120,13 +165,16 @@ export default function VideoPanel({ projectId, topicId, initial, hasKey, styles
 
       {v.status === 'script' && (
         <>
+          {v.narrationIssues?.length > 0 && !scriptDirty && (
+            <p className="warn small">Lektor przeczytałby dosłownie kod w narracji: {v.narrationIssues.map((x) => `„${x}”`).join(', ')}. Przepisz te miejsca słowami (kod zostaw w „Na ekranie”) albo napisz scenariusz od nowa.</p>
+          )}
           <textarea className="video-script" value={script} onChange={(e) => setScript(e.target.value)} rows={16} spellCheck={false} />
           <div className="toolbar-row">
             <span className="muted small">{sceneCount} scen · {script.length} znaków{scriptDirty && ' · zmiany niezapisane'}</span>
             <span className="tb-spacer" />
             <button className="btn ghost small" disabled={busy} onClick={() => act('script', { style, duration }, 'Napisać scenariusz od nowa? Obecny zostanie zastąpiony.')}>✍ Napisz od nowa</button>
-            {scriptDirty && <button className="btn ghost small" disabled={busy} onClick={() => act('saveScript', { script, style, duration })}>Zapisz</button>}
-            <button className="btn" disabled={busy || !hasKey} onClick={() => act('outline', { script, style, duration },
+            {scriptDirty && <button className="btn ghost small" disabled={busy} onClick={() => act('saveScript', { script, style, duration, voice: voiceObj() })}>Zapisz</button>}
+            <button className="btn" disabled={busy || !hasKey} onClick={() => act('outline', { script, style, duration, voice: voiceObj() },
               'Wysłać scenariusz do X Pilot? X Pilot ułoży plan scen i zatrzyma się na zatwierdzenie. Ten krok kosztuje zwykle kilkanaście kredytów.')}>
               Dalej: plan scen w X Pilot →
             </button>
@@ -159,7 +207,7 @@ export default function VideoPanel({ projectId, topicId, initial, hasKey, styles
             <input className="tb-note" style={{ flex: 1 }} value={revise} onChange={(e) => setRevise(e.target.value)} placeholder="Co zmienić w planie? (np. mniej scen, więcej przykładów)" />
             <button className="btn ghost small" disabled={busy || !revise.trim()} onClick={() => act('revise', { prompt: revise }).then(() => setRevise(''))}>Popraw plan</button>
             <button className="btn" disabled={busy} onClick={() => act('confirm', {},
-              `Zatwierdzić plan i utworzyć film? To główny koszt: X Pilot pobiera kredyty za wygenerowanie scen (film ok. 6 min kosztował wcześniej ok. 400 kredytów; krótszy będzie tańszy).${credits != null ? ` Saldo: ${Math.round(credits)} kr.` : ''}`)}>
+              `Zatwierdzić plan i utworzyć film? To główny koszt: X Pilot pobiera kredyty za wygenerowanie scen (film ok. 2,5 min kosztował ok. 170 kredytów, ok. 6 min – ok. 400).${credits != null ? ` Saldo: ${Math.round(credits)} kr.` : ''}`)}>
               ✔ Zatwierdź i utwórz film
             </button>
           </div>
@@ -177,7 +225,7 @@ export default function VideoPanel({ projectId, topicId, initial, hasKey, styles
             <a href={v.previewUrl} target="_blank" rel="noreferrer" className="small">Otwórz podgląd w X Pilot ↗</a>
             <span className="tb-spacer" />
             {v.status === 'preview' && (
-              <button className="btn" disabled={busy} onClick={() => act('render', {}, 'Wyeksportować film do MP4 i zapisać w folderze projektu (filmy\\)? Eksport może zużyć dodatkowe kredyty.')}>⬇ Zapisz jako MP4</button>
+              <button className="btn" disabled={busy} onClick={() => act('render', {}, 'Wyeksportować film do MP4 i zapisać w folderze projektu (filmy\\)? Eksport nie zużywa dodatkowych kredytów.')}>⬇ Zapisz jako MP4</button>
             )}
             {v.status === 'rendering' && (
               <span className="small"><span className="spinner" /> Eksport MP4… {v.renderProgress ?? 0}%</span>
