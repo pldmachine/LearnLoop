@@ -11,6 +11,12 @@ const elapsed = (from, to) => {
 const slugify = (s) => s.normalize('NFKD').replace(/ł/g, 'l').replace(/Ł/g, 'L').replace(/[̀-ͯ]/g, '')
   .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 const isReview = (tryb) => /rekrutac|przypominam/i.test(tryb || '');
+const LANG_RE = /(język|jezyk|angielsk|niemieck|hiszpańsk|hiszpansk|francusk|włosk|wlosk|rosyjsk|japońsk|japonsk|chińsk|chinsk|ukraińsk|ukrainsk|english|german|spanish|french|italian)/i;
+// Podpowiedź rodzaju nauki z nazwy (użytkownik może zmienić ręcznie).
+function guessKind(text, fields) {
+  const opts = fields.find((f) => f.id === 'dziedzina')?.options || [];
+  return LANG_RE.test(text) ? opts[1] : opts[0];
+}
 
 export default function NewProjectForm({ fields, prefill, initialJob }) {
   const router = useRouter();
@@ -18,7 +24,8 @@ export default function NewProjectForm({ fields, prefill, initialJob }) {
   const [tech, setTech] = useState('');
   const [slug, setSlug] = useState('');
   const [slugTouched, setSlugTouched] = useState(false);
-  const [values, setValues] = useState({ tryb: fields[0].options[0], ...prefill });
+  const [values, setValues] = useState({ dziedzina: fields.find((f) => f.id === 'dziedzina')?.options[0], tryb: fields.find((f) => f.id === 'tryb')?.options[0], ...prefill });
+  const [kindTouched, setKindTouched] = useState(false);
   const [error, setError] = useState(null);
   const [busy, setBusy] = useState(false);
   const [, tick] = useState(0);
@@ -96,13 +103,17 @@ export default function NewProjectForm({ fields, prefill, initialJob }) {
   return (
     <form className="settings-form" onSubmit={start}>
       <label className="field">
-        <span>Technologia</span>
-        <input className="text-input" required autoFocus value={tech} placeholder="np. Node.js, Python, Kubernetes, Rust…"
-          onChange={(e) => { setTech(e.target.value); if (!slugTouched) setSlug(slugify(e.target.value)); }} />
+        <span>Czego chcesz się nauczyć</span>
+        <input className="text-input" required autoFocus value={tech} placeholder="np. Node.js, język angielski, hiszpański, gitara, statystyka…"
+          onChange={(e) => {
+            setTech(e.target.value);
+            if (!slugTouched) setSlug(slugify(e.target.value));
+            if (!kindTouched) { const k = guessKind(e.target.value, fields); if (k) set('dziedzina', k); }
+          }} />
       </label>
       <label className="field">
         <span>Nazwa folderu (id projektu)</span>
-        <input className="text-input" value={slug} pattern="[a-z0-9][a-z0-9\-]*" placeholder="np. nodejs"
+        <input className="text-input" value={slug} pattern="[a-z0-9][a-z0-9\-]*" placeholder="np. nodejs, angielski"
           onChange={(e) => { setSlug(e.target.value); setSlugTouched(true); }} />
         <small className="muted">Stała – do niej przypięta jest historia powtórek.</small>
       </label>
@@ -110,8 +121,8 @@ export default function NewProjectForm({ fields, prefill, initialJob }) {
         <label key={f.id} className="field">
           <span>{f.label}</span>
           {f.type === 'select' ? (
-            <select value={values[f.id] || ''} onChange={(e) => set(f.id, e.target.value)}>
-              {f.id !== 'tryb' && <option value="">— wybierz —</option>}
+            <select value={values[f.id] || ''} onChange={(e) => { set(f.id, e.target.value); if (f.id === 'dziedzina') setKindTouched(true); }}>
+              {f.id !== 'tryb' && f.id !== 'dziedzina' && <option value="">— wybierz —</option>}
               {f.options.map((o) => <option key={o} value={o}>{o}</option>)}
               {values[f.id] && !f.options.includes(values[f.id]) && <option value={values[f.id]}>{values[f.id]}</option>}
             </select>
@@ -121,8 +132,8 @@ export default function NewProjectForm({ fields, prefill, initialJob }) {
           {f.id === 'tryb' && (
             <small className="muted">
               {isReview(values.tryb)
-                ? 'Skill w trybie powtórki: plan części → tematów (zwykle 50–90), bez słownika i rozdziałów A1–C1.'
-                : 'Skill w trybie nauki: 12–20 rozdziałów z poziomami A1–C1, słownik i pełny rozdział 01.'}
+                ? 'Tryb powtórki: plan części → tematów (zwykle 50–90), bez słownika i rozdziałów A1–C1.'
+                : 'Tryb nauki: 12–20 rozdziałów z poziomami A1–C1 (przy języku obcym = poziomy CEFR), słownik i pełny rozdział 01.'}
             </small>
           )}
         </label>

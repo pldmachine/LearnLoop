@@ -13,14 +13,14 @@ function buildPrompt(project, chapter, topic, question) {
   const intent = readIntent(project);
   const intentText = intent.exists
     ? INTENT_FIELDS.map((f) => `- ${f.label}: ${intent.values[f.id] || '—'}`).join('\n')
-    : '(brak – przyjmij: doświadczony programista, uczy się praktycznie)';
+    : '(brak – przyjmij: dorosły, uczy się praktycznie)';
   const earlier = getQuestions(topic.key).filter((q) => q.status === 'done').slice(-5)
     .map((q) => `**Pytanie:** ${q.question}\n**Odpowiedź:** ${q.answer}`).join('\n\n');
 
   return `Jesteś cierpliwym mentorem w aplikacji do nauki „Nauka”. Uczeń czyta materiał tematu i zadaje pytanie. Odpowiedz na nie.
 
 # Projekt i temat
-- Technologia: ${project.title || project.name}
+- Dziedzina: ${project.title || project.name}
 - Rozdział: ${chapter ? `${chapter.num} – ${chapter.name}` : '—'}
 - Temat: ${topic.title}
 - Folder projektu (bieżący katalog): ${project.path} – możesz czytać inne pliki bazy wiedzy, jeśli to pomoże.
@@ -36,7 +36,7 @@ ${question}
 
 # Jak odpowiadać
 - Po polsku, w Markdown (bloki kodu z językiem, listy, tabele gdy pomagają).
-- Konkretnie i zwięźle: zacznij od bezpośredniej odpowiedzi, potem krótkie wyjaśnienie i, jeśli pasuje, mały przykład kodu.
+- Konkretnie i zwięźle: zacznij od bezpośredniej odpowiedzi, potem krótkie wyjaśnienie i, jeśli pasuje, mały przykład (kod przy programowaniu; zdania, dialog lub tabela przy języku obcym i innych dziedzinach).
 - Odwołuj się do treści tematu, gdy to pomaga („jak w sekcji o …”). Jeśli pytanie wykracza poza temat, odpowiedz i tak.
 - Jeśli fakty mogą być nieaktualne (wersje, API), sprawdź je w sieci (WebSearch/WebFetch).
 - Nie zmieniaj żadnych plików. Odpowiedź napisz jako swoją ostatnią wiadomość, bez wstępów typu „Oto odpowiedź”.`;

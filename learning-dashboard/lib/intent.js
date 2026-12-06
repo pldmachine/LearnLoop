@@ -4,13 +4,16 @@ import path from 'node:path';
 
 export const INTENT_FILE = 'intencja.md';
 
+export const DOMAIN_OPTIONS = ['Technologia / programowanie', 'Język obcy', 'Inna dziedzina (np. muzyka, matematyka, biznes)'];
+
 export const INTENT_FIELDS = [
+  { id: 'dziedzina', label: 'Rodzaj nauki', type: 'select', options: DOMAIN_OPTIONS },
   { id: 'tryb', label: 'Tryb nauki', type: 'select',
-    options: ['Uczę się od podstaw', 'Przypominam sobie (znam, ale część wypadła z pamięci)', 'Przygotowanie do rozmowy rekrutacyjnej', 'Pogłębiam (mam doświadczenie, chcę zejść głębiej)'] },
-  { id: 'cel', label: 'Po co się uczę', type: 'text', placeholder: 'np. rozmowa na stanowisko senior frontend, własny projekt w Next.js…' },
-  { id: 'tlo', label: 'Co już znam (tło)', type: 'text', placeholder: 'np. C#/.NET 10 lat, React 3 lata, MSSQL, Windows…' },
+    options: ['Uczę się od podstaw', 'Przypominam sobie (znam, ale część wypadła z pamięci)', 'Przygotowanie do rozmowy rekrutacyjnej', 'Przygotowanie do egzaminu / certyfikatu', 'Pogłębiam (mam doświadczenie, chcę zejść głębiej)'] },
+  { id: 'cel', label: 'Po co się uczę', type: 'text', placeholder: 'np. rozmowa na stanowisko senior frontend, swobodna rozmowa po angielsku w pracy, egzamin FCE…' },
+  { id: 'tlo', label: 'Co już znam (tło)', type: 'text', placeholder: 'np. C#/.NET 10 lat, React 3 lata, Windows… albo: angielski ok. B1, rozumiem teksty, gorzej z mówieniem' },
   { id: 'poziom', label: 'Docelowy poziom', type: 'select', options: ['A1–A2 (podstawy)', 'B1 (praktyka)', 'B2 (swobodnie, umiem wyjaśnić dlaczego)', 'C1 (mechanizmy wewnętrzne)'] },
-  { id: 'styl', label: 'Styl tłumaczenia', type: 'text', placeholder: 'np. prosto, pełnymi zdaniami, dużo przykładów kodu, porównania do C#…' },
+  { id: 'styl', label: 'Styl tłumaczenia', type: 'text', placeholder: 'np. prosto, pełnymi zdaniami, dużo przykładów (kod, zdania, dialogi), porównania do tego, co znam…' },
   { id: 'dlugosc', label: 'Długość tematu', type: 'select', options: ['Krótko (ok. 5 min czytania)', 'Średnio (ok. 10–15 min)', 'Wyczerpująco (20+ min)'] },
   { id: 'uwagi', label: 'Dodatkowe uwagi', type: 'text', placeholder: 'np. zawsze dodaj sekcję „Jak o tym mówić na rozmowie” i pytania kontrolne' },
 ];

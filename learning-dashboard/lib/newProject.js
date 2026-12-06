@@ -1,4 +1,5 @@
-// Tworzenie nowego projektu nauki przez Claude Code CLI (claude -p) według skilla „nauka-technologii”.
+// Tworzenie nowego projektu nauki (dowolna dziedzina: technologia, język obcy…) przez Claude Code CLI (claude -p)
+// według skilla „nauka-technologii” dopasowanego do dziedziny.
 // Claude pracuje w ukrytym folderze roboczym <scanRoot>/.nowy-<slug> (skaner pomija foldery z kropką),
 // a po udanym zakończeniu folder dostaje docelową nazwę <scanRoot>/<slug> i projekt pojawia się w panelu.
 // Jedno zadanie naraz, stan w pamięci serwera (globalThis), postęp z --output-format stream-json.
@@ -62,18 +63,36 @@ function otherProjects() {
 
 const today = () => new Date().toISOString().slice(0, 10);
 
+/** Wskazówki, jak przełożyć skill pisany dla technologii na inną dziedzinę. */
+function domainGuide(kind) {
+  if (!kind || /technolog/i.test(kind)) return 'Dziedzina: technologia / programowanie – stosuj skill dosłownie.';
+  const common = `Skill jest napisany dla technologii, ale ten projekt dotyczy innej dziedziny (${kind}). Zachowaj całą mechanikę skilla (README z planem i postępem, poziomy A1–C1, statusy, komendy, testy 10 pytań, ćwiczenia, historia testów, struktura.json), a pojęcia techniczne przełóż na tę dziedzinę:
+  - TECH = przedmiot nauki (np. „Język angielski”), TŁO / TŁO_GŁÓWNE = to, co uczeń już zna (np. język polski, inny język, podstawy dziedziny), CEL = po co się uczy. OS, wersje i narzędzia programistyczne pomiń, chyba że pasują (np. aplikacje do nauki).
+  - Zamiast przykładów kodu dawaj przykłady właściwe dla dziedziny; zamiast „Pułapki dla programisty …” – „Typowe błędy” (np. Polaków), zamiast „Jak to wygląda w <TŁO>” – porównanie z tym, co uczeń zna.
+  - Typy pytań w testach dopasuj do dziedziny (zamiast „co wypisze ten kod” np. „uzupełnij zdanie”, „znajdź błąd”, „przetłumacz”).
+  - Plan nadal 12–20 rozdziałów w 3 częściach, ale części nazwij według dziedziny (np. Fundamenty → Na poważnie → Zastosowania / projekt końcowy).`;
+  if (/język/i.test(kind)) return `${common}
+  - Język obcy: poziomy A1–C1 to poziomy CEFR – plan prowadzi przez nie progresywnie, a każdy rozdział łączy gramatykę, słownictwo tematyczne i umiejętności (czytanie, słuchanie, mówienie, pisanie). Sekcje A1–C1 w rozdziale to stopniowanie trudności tematu rozdziału.
+  - Uwzględnij poziom startowy z pola „Co już znam” (np. przy B1 pierwsze rozdziały szybciej, nacisk na braki i na cel).
+  - Słownik: \`slownik-pl-<slug>.md\` – słówka i zwroty z rozdziałów (polski → obcy, wymowa/uwagi, rozdział). Przykłady: zdania z tłumaczeniem, krótkie dialogi, tabele odmian; wymowę zapisuj prosto (IPA lub „czyt.”).
+  - Projekt końcowy = zadanie praktyczne zgodne z celem (np. rozmowa, prezentacja, list, egzamin próbny).`;
+  return `${common}
+  - Słownik: \`slownik-<tlo>-<slug>.md\` albo \`slownik-<slug>.md\` – kluczowe pojęcia dziedziny z krótkim wyjaśnieniem i odnośnikiem do rozdziału.`;
+}
+
 function buildPrompt({ tech, slug, values, mode, skill, finalDir }) {
   const intentText = INTENT_FIELDS.map((f) => `- ${f.label}: ${values[f.id] || '—'}`).join('\n');
   const files = mode === 'powtórka'
     ? '`README.md` (według sekcji 10 skilla: cel, styl, „Jak pracujemy”, komendy, postęp, plan części → tematów) i `struktura.json` z pełnym planem (tryb `powtórka`)'
-    : '`README.md` (plan 12–20 rozdziałów w 3 częściach, postęp 0%), słownik `slownik-<tlo>-' + slug + '.md`, pierwszy rozdział `rozdzialy/01-<nazwa>.md` z pełną treścią A1–C1 i `struktura.json` z pełnym planem (tryb `nauka`)';
-  return `Pracujesz w aplikacji „Nauka” (panel z powtórkami tematów). Uczeń wypełnił formularz nowego projektu nauki i chce, żebyś założył bazę wiedzy dokładnie tak, jak opisuje skill „${SKILL}” poniżej.
+    : '`README.md` (plan 12–20 rozdziałów w 3 częściach, postęp 0%), słownik `slownik-<tlo>-' + slug + '.md` (nazwa według sekcji „Dziedzina”), pierwszy rozdział `rozdzialy/01-<nazwa>.md` z pełną treścią A1–C1 i `struktura.json` z pełnym planem (tryb `nauka`)';
+  return `Pracujesz w aplikacji „Nauka” (panel z powtórkami tematów). Uczeń wypełnił formularz nowego projektu nauki i chce, żebyś założył bazę wiedzy tak, jak opisuje skill „${SKILL}” poniżej, dopasowaną do dziedziny (sekcja „Dziedzina”).
 
 # Skill ${SKILL}
 ${skill || '(Nie znaleziono pliku skilla. Załóż bazę: README.md z planem i postępem, struktura.json w formacie nauka-technologii/v1.)'}
 
 # Parametry z formularza
-- TECH: ${tech}
+- TECH (przedmiot nauki): ${tech}
+- Rodzaj nauki: ${values.dziedzina || 'Technologia / programowanie'}
 - SLUG: ${slug}
 - TRYB: ${mode}
 - FOLDER: bieżący katalog (zapisuj pliki ścieżkami względnymi, np. \`README.md\`, \`rozdzialy/01-....md\`). Po zakończeniu aplikacja przeniesie go do \`${finalDir}\`, więc używaj tylko linków względnych.
@@ -82,14 +101,17 @@ ${skill || '(Nie znaleziono pliku skilla. Załóż bazę: README.md z planem i p
 Ustawienia nauki ucznia (już zapisane w pliku \`${INTENT_FILE}\` w bieżącym katalogu – nie zmieniaj go):
 ${intentText}
 
+# Dziedzina
+${domainGuide(values.dziedzina)}
+
 # Jak pracować w tej aplikacji (ważniejsze niż sekcje 1, 8 i 9 skilla tam, gdzie się różnią)
 - Nie możesz zadawać pytań – nikt nie odpowie. Brakujące parametry (TŁO, TŁO_GŁÓWNE, OS, ZAKRES) przyjmij rozsądnie: najpierw z formularza, potem z istniejących projektów ucznia (możesz przeczytać ich README.md i ${INTENT_FILE}):
 ${otherProjects() || '(brak innych projektów)'}
-  Domyślnie: Windows, VS Code. Założenia wpisz krótko w README (np. w cytacie pod tytułem).
+  Tło z projektów innej dziedziny przejmuj tylko, gdy pasuje (styl i preferencje tak, wiedza techniczna przy języku obcym nie). Przy technologii domyślnie: Windows, VS Code. Założenia wpisz krótko w README (np. w cytacie pod tytułem).
 - Utwórz: ${files}.
-- \`struktura.json\`: pole \`"format": "${STRUCT_FORMAT}"\`, \`"slug": "${slug}"\`, \`"tech": "${tech.replace(/"/g, '\\"')}"\`, \`"tryb": "${mode}"\`, \`"updated": "${today()}"\`, poprawny JSON bez komentarzy. Zapisz go jako OSTATNI plik – aplikacja traktuje go jako znak, że skończyłeś.
+- \`struktura.json\`: pole \`"format": "${STRUCT_FORMAT}"\`, \`"slug": "${slug}"\`, \`"tech": "${tech.replace(/"/g, '\\"')}"\`, \`"dziedzina": "${(values.dziedzina || 'Technologia / programowanie').replace(/"/g, '')}"\`, \`"tryb": "${mode}"\`, \`"updated": "${today()}"\`, poprawny JSON bez komentarzy. Zapisz go jako OSTATNI plik – aplikacja traktuje go jako znak, że skończyłeś.
 - Nie zapisuj pamięci projektu i nie podawaj linków do pobrania (pomijasz punkt 4 sekcji 8/9 i import) – aplikacja sama pokaże projekt.
-- Sprawdź w sieci aktualne wersje i zalecane narzędzia (WebSearch/WebFetch), jeśli masz te narzędzia, ale nie więcej niż kilka wyszukiwań.
+- Gdy fakty mogą być nieaktualne (wersje, narzędzia, formaty egzaminów), sprawdź je w sieci (WebSearch/WebFetch), jeśli masz te narzędzia, ale nie więcej niż kilka wyszukiwań.
 - Zapisuj pliki narzędziem Write tylko w bieżącym katalogu. Nie uruchamiaj poleceń systemowych.
 - Pisz po polsku.
 
@@ -138,7 +160,7 @@ export function startNewProject({ tech, slug: rawSlug, values }) {
   const cur = state().job;
   if (cur?.status === 'running') throw new Error(`Trwa już tworzenie projektu „${cur.tech}”. Poczekaj albo je przerwij.`);
   tech = String(tech || '').trim().slice(0, 120);
-  if (!tech) throw new Error('Podaj technologię.');
+  if (!tech) throw new Error('Podaj, czego chcesz się nauczyć.');
   const slug = slugify(rawSlug || tech);
   if (!slug) throw new Error('Nie da się zrobić nazwy folderu z tej nazwy – podaj ją ręcznie.');
   const root = scanRoot();

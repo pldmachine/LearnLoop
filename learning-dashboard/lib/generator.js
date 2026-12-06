@@ -58,7 +58,7 @@ export function buildPrompt(project, chapter, topic, note, lengthId) {
   const intent = readIntent(project);
   const intentText = intent.exists
     ? INTENT_FIELDS.map((f) => `- ${f.label}: ${intent.values[f.id] || '—'}`).join('\n')
-    : '(brak pliku intencja.md – przyjmij: doświadczony programista, uczy się praktycznie, styl prosty i konkretny)';
+    : '(brak pliku intencja.md – przyjmij: dorosły, uczy się praktycznie, styl prosty i konkretny)';
   const existing = getTopicContent(project, topic);
   const existingNote = existing
     ? `Ten temat ma już treść w pliku \`${path.relative(project.path, existing.file).replace(/\\/g, '/')}\`${existing.source === 'chapter' ? ' (sekcja tematu w pliku rozdziału)' : ''}. Przeczytaj ją: zachowaj to, co dobre, popraw i uzupełnij według instrukcji i uwag.`
@@ -72,7 +72,7 @@ export function buildPrompt(project, chapter, topic, note, lengthId) {
 ${skill}
 
 # Projekt
-- Technologia / nazwa: ${project.title || project.name}
+- Dziedzina / nazwa: ${project.title || project.name}
 - Folder projektu (bieżący katalog): ${project.path}
 - Ustawienia nauki są w pliku \`${INTENT_FILE}\` (poniżej ich treść).
 
@@ -93,6 +93,7 @@ Długość decyduje o głębokości: im dłuższy temat, tym więcej dokładniej
 - ${existingNote}
 - Zapisz wynik narzędziem Write do pliku \`${outRel}\` (ścieżka względna do bieżącego katalogu). Zapisz cały temat w jednym pliku, nadpisując poprzednią wersję. Nie twórz ani nie zmieniaj innych plików.
 - Plik zacznij od nagłówka \`# ${topic.title}\`. Pisz po polsku, w Markdown (tabele, bloki kodu z językiem, cytaty \`> ⚠️\` na pułapki).
+- Dopasuj materiał do rodzaju nauki z intencji. Gdy to nie programowanie (np. język obcy), zamiast przykładów kodu daj przykłady właściwe dla dziedziny (zdania z tłumaczeniem, dialogi, wymowa, tabele odmian, ćwiczenia), a porównania odnoś do tego, co uczeń zna (np. język polski).
 - Jeśli fakty mogą być nieaktualne (wersje, API, zalecane narzędzia), sprawdź je w sieci (WebSearch/WebFetch), jeśli masz te narzędzia.
 ${note ? `\n# Dodatkowe uwagi ucznia do tej wersji\n${note}\n` : ''}
 Na końcu odpowiedz jednym krótkim zdaniem po polsku, co zapisałeś.`;
