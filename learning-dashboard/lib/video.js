@@ -18,7 +18,8 @@ import { getTopicContent, topicIdOf } from './content.js';
 import { readIntent, INTENT_FIELDS } from './intent.js';
 import { generatorSettings } from './generator.js';
 import { getVideo, setVideo } from './db.js';
-import { buildLocalVideo, cancelLocal, isBuilding, LOCAL_VOICES, stripMarkers } from './localVideo.js';
+import { buildLocalVideo, cancelLocal, isBuilding, LOCAL_VOICES, stripMarkers as stripSync, stripLang } from './localVideo.js';
+const stripMarkers = (s) => stripLang(stripSync(s));
 
 const API = (process.env.XPILOT_API_BASE_URL || 'https://api.x-pilot.ai').replace(/\/$/, '');
 const SCRIPT_TIMEOUT_MS = 15 * 60 * 1000;
@@ -185,6 +186,7 @@ ${content ? content.markdown : '(Temat nie ma treści – oprzyj się na własne
   - [[+]] – pokaż kolejny węzeł diagramu albo kolejny punkt listy (jeden [[+]] na każdy element, zanim o nim powiesz).
   - [[>]] – przejdź do następnej wersji kodu (kolejny blok kodu w „Na ekranie”).
   Znaczniki to jedyne miejsce, gdzie w narracji wolno użyć nawiasów kwadratowych i numerów linii.
+- JĘZYK OBCY W NARRACJI: lektor jest polski i przeczytałby obce słowa z polską wymową. Dlatego KAŻDY fragment w innym języku niż polski (słowo, zwrot, zdanie przykładowe, wymowa do powtórzenia) otocz znacznikiem z kodem języka ISO: [en]I speak English well.[/en], [en-GB]…[/en-GB] dla wymowy brytyjskiej, [de]Guten Morgen[/de], [es]…[/es] itd. Taki fragment przeczyta natywny lektor tego języka. Znacznik obejmuje tylko obcy tekst – tłumaczenie i komentarz zostają po polsku poza nim. Nie oznaczaj w ten sposób angielskich nazw technicznych w polskim zdaniu (np. class, new, prototype) – to zwykłe słowa w polskiej narracji. Jedno zdanie może mieć kilka takich fragmentów; obcy fragment niech kończy się razem ze swoim zdaniem lub w środku zdania, nie dziel go między zdania.
 - Wizualizacja: konkretnie, co ma się pojawić lub poruszyć (diagram, porównanie przed/po, podświetlenie linii, animacja przepływu).
 - Dopasuj przykłady do dziedziny z intencji; gdy to nie programowanie, nie używaj kodu ani analogii do programowania.
 

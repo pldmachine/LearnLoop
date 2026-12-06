@@ -29,6 +29,9 @@ const MERMAID_JS = path.join(/* turbopackIgnore: true */ process.cwd(), 'node_mo
 const running = () => (globalThis.__localVideo ||= { key: null });
 export const MARKER_RE = /\[\[\s*([^\]]*?)\s*\]\]/g;
 export const stripMarkers = (s) => String(s || '').replace(MARKER_RE, '').replace(/[ \t]{2,}/g, ' ');
+// Fragmenty w języku obcym: [en]How are you?[/en], [de]…[/de], [en-GB]…[/en-GB] – czytane natywnym głosem.
+export const LANG_RE = /\[([a-z]{2,3}(?:-[A-Z]{2})?)\]([\s\S]*?)\[\/\1\]/g;
+export const stripLang = (s) => String(s || '').replace(LANG_RE, '$2');
 
 // ---------- Scenariusz → sceny ----------
 export function parseScript(script) {
@@ -67,7 +70,7 @@ function sceneUnits(narration, parts, listItems) {
   const tokens = String(narration).split(/(\[\[[^\]]*\]\])/);
   const plus = (narration.match(/\[\[\s*\+\s*\]\]/g) || []).length;
   const revealTotal = parts.mermaid ? Infinity : listItems;
-  const state = { anim: plus > 0, hl: null, codeIdx: 0, reveal: plus ? Math.max(0, (parts.mermaid ? 0 : listItems - plus)) : revealTotal };
+  const state = { anim: plus > 0, hl: null, codeIdx: 0, reveal: plus ? 0 : revealTotal };
   const units = [];
   for (const tok of tokens) {
     const m = tok.match(/^\[\[\s*(.*?)\s*\]\]$/);
@@ -82,14 +85,19 @@ function sceneUnits(narration, parts, listItems) {
       }
       continue;
     }
-    const sentences = tok.replace(/\s+/g, ' ').trim().match(/[^.!?…]+(?:[.!?…]+["”»]?|$)/g) || [];
+    const kept = [];
+    // Obcy fragment zakończony kropką / pytajnikiem kończy też zdanie (\u0003 = koniec zdania).
+    const safe = tok.replace(/\s+/g, ' ').trim().replace(LANG_RE, (m, _l, inner) => `\u0001${kept.push(m) - 1}\u0002${/[.!?…]["”»]?\s*$/.test(inner) ? '\u0003' : ''}`);
+    const sentences = safe.match(/[^.!?…\u0003]+(?:[.!?…\u0003]+["”»]?|$)/g) || [];
     for (const s of sentences) {
-      const text = s.trim();
+      const text = s.replace(/\u0003/g, '').trim().replace(/\u0001(\d+)\u0002/g, (_, i) => kept[Number(i)]);
       if (text.length > 1) units.push({ text, state: { ...state } });
     }
   }
   // Diagram bez znaczników [[+]] – pokazany od razu cały.
   if (parts.mermaid && !plus) units.forEach((u) => { u.state.reveal = Infinity; });
+  // Lista z mniejszą liczbą [[+]] niż punktów: pozostałe punkty pokaż przy ostatnim zdaniu sceny.
+  if (!parts.mermaid && plus && plus < listItems && units.length) units[units.length - 1].state.reveal = listItems;
   return units;
 }
 
@@ -147,6 +155,7 @@ const css = () => {
   .diagram .node.fresh rect, .diagram .node.fresh polygon, .diagram .node.fresh circle, .diagram .node.fresh path { stroke:#f59e0b !important; stroke-width: 4px !important; }
   .sub { position:absolute; left: 50%; bottom: 96px; transform: translateX(-50%); width: max-content; max-width: 1500px; text-align:center; font-size: 34px; line-height:1.35; color:#fff; background: rgba(15,23,42,.84); padding: 12px 28px; border-radius: 14px; }
   .sub:empty { display:none; }
+  .sub em.fx { font-style: normal; color:#fcd34d; font-weight:600; }
   .foot { position:absolute; left:110px; right:110px; bottom:44px; display:flex; align-items:center; gap:24px; font-size:24px; color:#64748b; }
   .bar { flex:1; height:8px; background:#e2e8f0; border-radius:4px; overflow:hidden; }
   .bar i { display:block; height:100%; background:#3b6ee8; }
@@ -241,7 +250,7 @@ function applyState({ hl, codeIdx, reveal, sub, anim }) {
     items.forEach((li, i) => { li.classList.toggle('hidden', i >= r); li.classList.toggle('fresh', anim && i === r - 1); });
   }
   const s = document.getElementById('sub');
-  if (s) s.textContent = sub || '';
+  if (s) s.innerHTML = sub || '';
 }
 
 async function launchBrowser() {
@@ -255,11 +264,59 @@ async function launchBrowser() {
 
 // ---------- Głos ----------
 const xml = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' }[c]));
-const speakable = (s) => stripMarkers(s).replace(/`([^`]*)`/g, '$1').replace(/\*\*|__/g, '').replace(/\s+/g, ' ').trim();
+const speakable = (s) => stripLang(stripMarkers(s)).replace(/`([^`]*)`/g, '$1').replace(/\*\*|__/g, '').replace(/\s+/g, ' ').trim();
+
+// Głosy dla fragmentów obcojęzycznych: płeć jak u lektora; dla innych języków – pierwszy pasujący głos z listy Edge.
+const FOREIGN_VOICES = {
+  en: ['en-US-AndrewNeural', 'en-US-AvaNeural'], 'en-us': ['en-US-AndrewNeural', 'en-US-AvaNeural'], 'en-gb': ['en-GB-RyanNeural', 'en-GB-SoniaNeural'],
+  de: ['de-DE-ConradNeural', 'de-DE-KatjaNeural'], es: ['es-ES-AlvaroNeural', 'es-ES-ElviraNeural'], fr: ['fr-FR-HenriNeural', 'fr-FR-DeniseNeural'],
+  it: ['it-IT-DiegoNeural', 'it-IT-ElsaNeural'], pt: ['pt-PT-DuarteNeural', 'pt-PT-RaquelNeural'], ru: ['ru-RU-DmitryNeural', 'ru-RU-SvetlanaNeural'],
+  uk: ['uk-UA-OstapNeural', 'uk-UA-PolinaNeural'], cs: ['cs-CZ-AntoninNeural', 'cs-CZ-VlastaNeural'], nl: ['nl-NL-MaartenNeural', 'nl-NL-ColetteNeural'],
+  ja: ['ja-JP-KeitaNeural', 'ja-JP-NanamiNeural'], zh: ['zh-CN-YunxiNeural', 'zh-CN-XiaoxiaoNeural'], ko: ['ko-KR-InJoonNeural', 'ko-KR-SunHiNeural'],
+};
+async function foreignVoice(lang, baseVoice) {
+  const female = LOCAL_VOICES.find((v) => v.id === baseVoice)?.tags.includes('female') ? 1 : 0;
+  const known = FOREIGN_VOICES[lang.toLowerCase()];
+  if (known) return known[female];
+  try {
+    globalThis.__edgeVoices ||= await (async () => { const { MsEdgeTTS } = await import('msedge-tts'); const t = new MsEdgeTTS(); try { return await t.getVoices(); } finally { try { t.close(); } catch { /* */ } } })();
+    const list = globalThis.__edgeVoices.filter((v) => v.Locale.toLowerCase().startsWith(lang.toLowerCase()));
+    const g = list.find((v) => v.Gender === (female ? 'Female' : 'Male')) || list[0];
+    if (g) return g.ShortName;
+  } catch { /* brak listy */ }
+  return baseVoice;
+}
+
+/** Zdanie z fragmentami [xx]…[/xx]: każdy kawałek swoim głosem, potem sklejenie w jedno nagranie. */
+async function tts(text, voice, outFile) {
+  const parts = [];
+  let last = 0;
+  for (const m of String(text).matchAll(LANG_RE)) {
+    if (m.index > last) parts.push({ voice, text: text.slice(last, m.index) });
+    parts.push({ voice: await foreignVoice(m[1], voice), text: m[2] });
+    last = m.index + m[0].length;
+  }
+  if (last < text.length) parts.push({ voice, text: text.slice(last) });
+  const spoken = parts.filter((p) => /[\p{L}\p{N}]/u.test(speakable(p.text)));
+  if (spoken.length <= 1) return ttsOne(spoken[0]?.text ?? stripLang(text), spoken[0]?.voice ?? voice, outFile);
+  const files = [];
+  for (let i = 0; i < spoken.length; i++) {
+    const f = outFile.replace(/\.mp3$/, `_p${i}.mp3`);
+    await ttsOne(spoken[i].text, spoken[i].voice, f);
+    files.push(f);
+  }
+  const ff = await ffmpegPath();
+  const args = ['-y', '-hide_banner'];
+  files.forEach((f) => args.push('-i', f));
+  args.push('-filter_complex', `${files.map((_, i) => `[${i}:a]`).join('')}concat=n=${files.length}:v=0:a=1[a]`, '-map', '[a]', '-c:a', 'libmp3lame', '-b:a', '96k', outFile);
+  await run(ff, args);
+  files.forEach((f) => fs.rmSync(f, { force: true }));
+  return outFile;
+}
 
 // Nagrania zdań są zapamiętywane (folder tymczasowy), więc ponowne złożenie filmu po poprawce slajdów nie czeka na lektora.
 const TTS_CACHE = path.join(os.tmpdir(), 'learnloop-tts');
-async function tts(text, voice, outFile) {
+async function ttsOne(text, voice, outFile) {
   const cached = path.join(TTS_CACHE, `${crypto.createHash('sha1').update(`${voice}
 ${speakable(text)}`).digest('hex')}.mp3`);
   if (fs.existsSync(cached)) { fs.copyFileSync(cached, outFile); return outFile; }
@@ -443,7 +500,8 @@ async function build(found, title, scenes, voice) {
       sc.images = [];
       for (let k = 0; k < sc.units.length; k++) {
         const u = sc.units[k];
-        await page.evaluate(applyState, { ...u.state, reveal: u.state.reveal === Infinity ? null : u.state.reveal, sub: stripMarkers(u.text) });
+        const sub = esc(stripMarkers(u.text)).replace(LANG_RE, (_, lang, t) => `<em class="fx" lang="${lang}">${t}</em>`);
+        await page.evaluate(applyState, { ...u.state, reveal: u.state.reveal === Infinity ? null : u.state.reveal, sub });
         const img = path.join(work, `s${i}_${k}.png`);
         await page.screenshot({ path: img });
         sc.images.push(img);
@@ -464,7 +522,7 @@ async function build(found, title, scenes, voice) {
     const durs = sc.units.map((u, k) => u.sec + (k === sc.units.length - 1 ? PAD : 0));
     const sceneTotal = durs.reduce((a, b) => a + b, 0);
     sc.units.forEach((u, k) => {
-      srt.push(`${srt.length + 1}\n${srtTime(t)} --> ${srtTime(t + u.sec)}\n${stripMarkers(u.text)}\n`);
+      srt.push(`${srt.length + 1}\n${srtTime(t)} --> ${srtTime(t + u.sec)}\n${stripLang(stripMarkers(u.text))}\n`);
       t += durs[k];
     });
     segs.push(await sceneClip(ff, work, `seg_${String(i).padStart(2, '0')}`, sc.images, durs, sc.units.map((u) => u.audio), sceneTotal));
